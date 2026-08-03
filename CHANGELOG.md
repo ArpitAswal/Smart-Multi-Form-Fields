@@ -1,4 +1,4 @@
-## 1.0.0-alpha.1
+## 1.0.0
 
 Initial release — **Text field only**. Password, Phone, OTP, Date, Dropdown, and
 File field types exist internally as part of the sealed configuration hierarchy

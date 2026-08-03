@@ -215,5 +215,5 @@ const double kDropdownSheetHeightFactor = 0.7;
 const Key kSmartDropdownSheetKey = ValueKey('smart_dropdown_sheet');
 
 /// Lookup key for SmartFormTheme in Flutter's Theme system.
-/// Never change this — it's used by Theme.of(context).extension<SmartFormTheme>().
+/// Never change this — it's used by `Theme.of(context).extension<SmartFormTheme>()`.
 const String kSmartFormThemeKey = 'smart_form_theme';

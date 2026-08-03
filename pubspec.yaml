@@ -1,7 +1,11 @@
 name: smart_multi_form_fields
 description: "A single, production-grade Flutter form field widget rendering text, password, phone, OTP, date, dropdown, and file inputs via sealed configurations."
-version: 1.0.0-alpha.1
+version: 1.0.0
 repository: https://github.com/ArpitAswal/Smart-Multi-Form-Fields
+
+platforms:
+  android:
+  ios:
 # Remove or comment out 'publish_to: none' when publishing to pub.dev
 # publish_to: 'none'
 
@@ -37,6 +41,10 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+
+screenshots:
+  - description: 'SmartFormField example form with name, email validation, and bio counter'
+    path: doc/example/smart_text_field_example.png
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

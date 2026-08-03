@@ -19,12 +19,6 @@ import 'package:flutter/services.dart';
 import '../core/enums/smart_field_type.dart';
 
 part 'smart_text_config.dart';
-// part 'smart_password_config.dart';
-// part 'smart_phone_config.dart';
-// part 'smart_otp_config.dart';
-// part 'smart_date_config.dart';
-// part 'smart_dropdown_config.dart';
-// part 'smart_file_config.dart';
 
 /// Base sealed configuration class for all SmartFormField types.
 ///
