@@ -1,4 +1,4 @@
-# APP_SUMMARY.md — Smart Form Field Package
+# PACKAGE_SUMMARY.md — Smart Form Field Package
 
 ## What Is This?
 
@@ -86,6 +86,9 @@ implementation. All implementation detail is package-internal.
 | Programmatic reset | `key.currentState?.reset()` → clears + removes error |
 | External error | `key.currentState?.setError('Server error')` |
 | Dark/light mode | All colours from `Theme.of(context).colorScheme` |
+| External controller | `controller` property, optional, same pattern as `focusNode` — dev owns it if provided |
+| App-wide theming | 3-tier resolution: field → `Theme.of(context).inputDecorationTheme` → package default |
+| Search preset | `SmartTextConfig.search()` — debounce, async race-safety, auto-clear, loading spinner |
 
 ---
 
@@ -152,7 +155,7 @@ smart_form_field/
 ├── PROGRESS.md                      (tracking document)
 ├── ARCHITECTURE.md                  (this file)
 ├── AGENTS.md                        (AI working rules)
-├── APP_SUMMARY.md                   (overview)
+├── PACKAGE_SUMMARY.md                   (overview)
 ├── pubspec.yaml
 └── README.md
 ```
@@ -164,15 +167,16 @@ smart_form_field/
 | Phase | Milestone | Status |
 |---|---|---|
 | 1 | Architecture + Text Field | ✅ Complete |
-| 2 | Password Field | ⏳ Next |
-| 3 | Phone Field | ⏳ Planned |
+| 2 | Password Field | ✅ Complete |
+| 3 | Phone Field | ⏳ Next — not started |
 | 4 | OTP Field | ⏳ Planned |
 | 5 | Date / Time Picker | ⏳ Planned |
 | 6 | Searchable Dropdown | ⏳ Planned |
 | 7 | File / Image Picker | ⏳ Planned |
-| 8 | Theme Extension System | 🔒 Locked |
-| 9 | Form Controller | 🔒 Locked |
-| 10 | pub.dev release | 🔒 Locked |
+| 8 | Theme polish | 🔲 Core already done in Phase 1 |
+| 9 | Localization | 🔲 Not started — package strings still hardcoded English |
+| 10 | Form-level controller | 🔲 Not started |
+| 11 | pub.dev release | 🔲 Not started |
 
 ---
 

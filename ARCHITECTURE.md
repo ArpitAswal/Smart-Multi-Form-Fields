@@ -344,64 +344,120 @@ SmartTextConfig(
 
 ## Theme Integration
 
-### Light/Dark Mode
-
-The package respects the consuming app's theme:
+Every visual property on a text field (`border`, `enabledBorder`, `focusedBorder`,
+`errorBorder`, `focusedErrorBorder`, `filled`, `fillColor`, `labelStyle`, `hintStyle`,
+`helperStyle`, `errorStyle`) resolves in this priority order:
 
 ```dart
-TextField(
-  decoration: InputDecoration(
-    enabledBorder: OutlineInputBorder(
-      borderSide: BorderSide(
-        color: theme.colorScheme.outline,  // ← from app theme
-      ),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderSide: BorderSide(
-        color: theme.colorScheme.primary,  // ← from app theme
-      ),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderSide: BorderSide(
-        color: theme.colorScheme.error,    // ← from app theme
-      ),
-    ),
-  ),
-)
+someProperty: _cfg.someProperty ?? theme.inputDecorationTheme.someProperty ?? _packageDefault(theme)
 ```
 
-### Custom Styling
+1. **Tier 1 — Field-level override**: an explicit value set on this specific
+   `SmartTextConfig` instance
+2. **Tier 2 — App-level theme**: `Theme.of(context).inputDecorationTheme`, the
+   developer's own app-wide styling (if configured) — respected automatically,
+   with **zero extra registration step**
+3. **Tier 3 — Package default**: reads `theme.colorScheme` directly, so it stays
+   light/dark adaptive even when the developer configures nothing at all
 
-Developers can provide custom styles:
+**Why not a `ThemeExtension`?** An earlier design considered a custom
+`SmartFormTheme extends ThemeExtension<SmartFormTheme>` requiring registration via
+`ThemeData.extensions: [...]`. This was rejected: it would require developers to
+learn a NEW registration concept specific to this package, and — critically — it
+would do nothing to fix the actual bug (the package silently overriding whatever
+`InputDecorationTheme` the developer already had configured for every OTHER
+`TextFormField` in their app). The 3-tier `??` chain against the EXISTING
+`Theme.of(context).inputDecorationTheme` solves the real problem with no new
+concept — a `SmartFormField` behaves exactly like any other Flutter text field
+already in the app.
+
+### Custom Styling (Field-Level)
 
 ```dart
 SmartTextConfig(
   label: 'Email',
-  labelStyle: TextStyle(
-    color: Colors.blue,
-    fontWeight: FontWeight.bold,
-  ),
-  inputStyle: TextStyle(
-    fontFamily: 'Courier', // Monospace for codes
-  ),
+  labelStyle: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+  fillColor: Colors.grey[100],
+  filled: true,
 )
 ```
 
-### Future: Theme Extension (Phase 8)
+### Custom Styling (App-Level)
 
 ```dart
-ThemeData(
-  extensions: [
-    SmartFormTheme(
-      borderRadius: 12,
-      focusedBorderWidth: 2.0,
-      labelStyle: TextStyle(...),
-    )
-  ]
+MaterialApp(
+  theme: ThemeData(
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
+      filled: true,
+      fillColor: Colors.grey[100],
+    ),
+  ),
 )
 ```
+Every `SmartFormField` in the app now uses these settings automatically, unless a
+specific field overrides them itself.
 
----
+### Error Border Without Layout Shift
+
+Setting `InputDecoration.errorText: ''` still reserves a line of vertical space in
+Flutter (empty string ≠ no text). The fix uses a zero-width space character instead:
+
+```dart
+errorText: errorText != null ? '\u200B' : null,
+```
+
+This correctly triggers `errorBorder`/`focusedErrorBorder` styling with **zero**
+visible layout space — the actual error message is rendered separately by the field
+in its own `Row`, grouped with the character counter / minLength hint.
+
+## Controller Ownership Pattern
+
+`SmartFieldConfig.controller` is optional and nullable, following the exact same
+pattern already used for `focusNode`:
+
+```dart
+if (widget.config.controller != null) {
+  _controller = widget.config.controller!;
+  _ownsController = false;   // caller's responsibility to dispose
+} else {
+  _controller = TextEditingController();
+  _ownsController = true;    // we created it, we dispose it
+}
+```
+
+`dispose()` only calls `_controller.dispose()` when `_ownsController` is true. This
+matches Flutter's own `TextField.controller` convention and every mature pub.dev
+form package — controllers are opt-in, never required, ownership is unambiguous.
+
+## Debounced / Async Search Support
+
+No new sealed config type was created for "search" — a search field is
+structurally still a `TextField`; it needs specific wiring (debounce timer,
+icons, `TextInputAction.search`), not a different widget or state machine.
+This became new optional properties on `SmartTextConfig` (`debounce`,
+`onDebouncedChanged`, `onSearchAsync`, `showSearchLoadingIndicator`,
+`showClearButton`), plus a `SmartTextConfig.search(...)` named factory
+constructor as a convenience preset.
+
+**Race-condition safety.** The package's internal generation counter alone
+only protects its OWN `_isSearching` spinner state — it cannot protect the
+developer's own result state, since the package has no visibility into where
+the developer stores results. `onSearchAsync`'s signature is
+`Future<void> Function(String query, bool Function() isCurrent)` — the
+`isCurrent` closure captures the same generation number the package tracks
+internally, exposed so the developer can check it themselves immediately
+before applying their result:
+
+```dart
+onSearchAsync: (query, isCurrent) async {
+  final results = await api.search(query);
+  if (isCurrent()) setState(() => _results = results); // required check
+},
+```
+
+Skipping this check means an older, slower request resolving after a newer,
+faster one can silently overwrite correct results with stale ones.
 
 ## Extensibility Strategy
 
