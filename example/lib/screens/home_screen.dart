@@ -7,12 +7,12 @@
 
 import 'package:flutter/material.dart';
 import 'text_demo_screen.dart';
-import 'password_demo_screen.dart';
-import 'phone_demo_screen.dart';
-import 'otp_demo_screen.dart';
-import 'date_demo_screen.dart';
-import 'dropdown_demo_screen.dart';
-import 'file_demo_screen.dart';
+// import 'password_demo_screen.dart';
+// import 'phone_demo_screen.dart';
+// import 'otp_demo_screen.dart';
+// import 'date_demo_screen.dart';
+// import 'dropdown_demo_screen.dart';
+// import 'file_demo_screen.dart';
 
 /// Home screen showing all available field type demos.
 ///
@@ -63,54 +63,54 @@ class HomeScreen extends StatelessWidget {
             onTap: () => _navigateTo(context, const TextDemoScreen()),
           ),
           const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Password Field',
-            subtitle: 'Password with visibility toggle',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const PasswordDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Phone Field',
-            subtitle: 'Phone with country code picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const PhoneDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'OTP Field',
-            subtitle: 'One-time password input',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const OtpDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Date Field',
-            subtitle: 'Date picker with multiple modes',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const DateDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Dropdown Field',
-            subtitle: 'Searchable option picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const DropdownDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'File Field',
-            subtitle: 'File and image picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => _navigateTo(context, const FileDemoScreen()),
-          ),
-          const SizedBox(height: 32),
+          // _DemoCard(
+          //   title: 'Password Field',
+          //   subtitle: 'Password with visibility toggle',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const PasswordDemoScreen()),
+          // ),
+          // const SizedBox(height: 12),
+          // _DemoCard(
+          //   title: 'Phone Field',
+          //   subtitle: 'Phone with country code picker',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const PhoneDemoScreen()),
+          // ),
+          // const SizedBox(height: 12),
+          // _DemoCard(
+          //   title: 'OTP Field',
+          //   subtitle: 'One-time password input',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const OtpDemoScreen()),
+          // ),
+          // const SizedBox(height: 12),
+          // _DemoCard(
+          //   title: 'Date Field',
+          //   subtitle: 'Date picker with multiple modes',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const DateDemoScreen()),
+          // ),
+          // const SizedBox(height: 12),
+          // _DemoCard(
+          //   title: 'Dropdown Field',
+          //   subtitle: 'Searchable option picker',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const DropdownDemoScreen()),
+          // ),
+          // const SizedBox(height: 12),
+          // _DemoCard(
+          //   title: 'File Field',
+          //   subtitle: 'File and image picker',
+          //   status: '⏳ Coming Soon',
+          //   statusColor: Colors.orange,
+          //   onTap: () => _navigateTo(context, const FileDemoScreen()),
+          // ),
+          // const SizedBox(height: 32),
         ],
       ),
     );
