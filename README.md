@@ -1,4 +1,4 @@
-# Smart Form Field (`multi_form_fields`)
+# Smart Form Field (`smart_multi_form_fields`)
 
 A production-grade, type-safe Flutter form field package that provides a **single public widget** (`SmartFormField`) capable of rendering multiple input types through a sealed configuration hierarchy.
 
@@ -11,7 +11,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 | Type | Config | Status |
 |---|---|---|
 | Text | `SmartTextConfig` | ✅ Complete |
-| Password | `SmartPasswordConfig` | ✅ Complete |
+| Password | `SmartPasswordConfig` |  🟡 Built, not yet published |
 | Phone | `SmartPhoneConfig` | ⏳ Not implemented |
 | OTP | `SmartOtpConfig` | ⏳ Not implemented |
 | Date | `SmartDateConfig` | ⏳ Not implemented |
@@ -26,7 +26,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 - 🔒 **Type-Safe Sealed Configs**: `SmartFieldConfig` is sealed — compile-time safety, zero dead properties.
 - 🛠 **Built-in Validation**: Required check, `minLength`, custom validator chain, first-error-wins.
 - 🔌 **External Controller**: Optional `controller` property, same pattern as `focusNode` — you own it if you provide it.
-- 🎨 **3-Tier Theming**: Field override → your app's `InputDecorationTheme` → package default. No new theme concept to learn.
+- 🎨 **Automatic Theming**: Matches your app's existing light/dark theme out of the box. If you've already styled your text fields via `InputDecorationTheme`, this respects that too — no extra setup, no new concept to learn.
 - ⏱ **Debounced & Async Search**: `SmartTextConfig.search()` with race-condition-safe async handling.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
 - 🔐 **Password Field**: Visibility toggle, animated strength meter, complexity rules, confirm-match validation.
@@ -39,7 +39,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 
 ```yaml
 dependencies:
-  multi_form_fields: ^1.0.0-alpha.2
+  smart_multi_form_fields: ^1.0.0-alpha.1
 ```
 
 ---
@@ -47,7 +47,7 @@ dependencies:
 ## Usage
 
 ```dart
-import 'package:multi_form_fields/smart_form_field.dart';
+import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 ```
 
 ### Basic Text Input
@@ -106,21 +106,6 @@ SmartFormField(
         setState(() => _searchResults = results);
       }
     },
-  ),
-)
-```
-
-### Password Field
-
-```dart
-SmartFormField(
-  config: SmartPasswordConfig(
-    label: 'Password',
-    isRequired: true,
-    minPasswordLength: 8,
-    showStrengthMeter: true,
-    requireUppercase: true,
-    requireDigit: true,
   ),
 )
 ```

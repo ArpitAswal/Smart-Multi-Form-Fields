@@ -1,4 +1,4 @@
-// lib/smart_form_field.dart
+// lib/smart_multi_form_fields.dart
 //
 // BARREL EXPORT - The ONLY public surface of the smart_form_field package.
 //
@@ -6,7 +6,7 @@
 // Everything not exported here is @internal (in src/).
 //
 // Developers should ONLY import from this file:
-//   import 'package:smart_form_field/smart_form_field.dart';
+//   import 'package:smart_form_field/smart_multi_form_fields.dart';
 //
 // They will get:
 // - SmartFormField (the single public widget)

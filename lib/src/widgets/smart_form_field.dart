@@ -1,4 +1,4 @@
-// lib/src/widgets/smart_form_field.dart
+// lib/src/widgets/smart_multi_form_fields.dart
 //
 // SmartFormField is the SINGLE PUBLIC WIDGET from this package.
 //
@@ -14,7 +14,6 @@
 // - No duplicated logic across field types
 
 import 'package:flutter/material.dart';
-import 'package:multi_form_fields/src/config/smart_field_config.dart';
 import 'fields/smart_text_field_impl.dart';
 import 'fields/smart_password_field_impl.dart';
 import 'fields/smart_phone_field_impl.dart';
@@ -22,6 +21,8 @@ import 'fields/smart_otp_field_impl.dart';
 import 'fields/smart_date_field_impl.dart';
 import 'fields/smart_dropdown_field_impl.dart';
 import 'fields/smart_file_field_impl.dart';
+
+import '../config/smart_field_config.dart';
 
 /// The ONLY public widget from the smart_form_field package.
 ///

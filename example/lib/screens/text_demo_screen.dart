@@ -16,8 +16,8 @@
 //   I. Values panel   — live display of all field values
 
 import 'package:flutter/material.dart';
-import 'package:multi_form_fields/smart_form_field.dart';
-import 'package:multi_form_fields/src/config/smart_field_config.dart';
+import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
+import 'package:smart_multi_form_fields/src/config/smart_field_config.dart';
 
 /// Demonstrates every SmartTextConfig feature interactively.
 class TextDemoScreen extends StatefulWidget {

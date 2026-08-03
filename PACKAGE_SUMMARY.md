@@ -2,7 +2,7 @@
 
 ## What Is This?
 
-`smart_form_field` is a production-grade Flutter package that provides a **single,
+`smart_multi_form_fields` is a production-grade Flutter package that provides a **single,
 reusable form field widget** capable of rendering any common input type — text,
 password, phone, OTP, date, dropdown, or file — through a clean, type-safe API.
 
@@ -25,7 +25,7 @@ Most Flutter apps contain 10–20 forms. Without a package like this, teams typi
 3. **Mix third-party packages** per input type — causing dependency conflicts,
    inconsistent UX, and large `pubspec.yaml` bloat.
 
-`smart_form_field` replaces all of that with a single, consistent API.
+`smart_multi_form_fields` replaces all of that with a single, consistent API.
 
 ---
 
@@ -87,7 +87,7 @@ implementation. All implementation detail is package-internal.
 | External error | `key.currentState?.setError('Server error')` |
 | Dark/light mode | All colours from `Theme.of(context).colorScheme` |
 | External controller | `controller` property, optional, same pattern as `focusNode` — dev owns it if provided |
-| App-wide theming | 3-tier resolution: field → `Theme.of(context).inputDecorationTheme` → package default |
+| App-wide theming | Automatically matches your app's existing theme (light/dark); respects any styling you've already set up; override any individual field when needed |
 | Search preset | `SmartTextConfig.search()` — debounce, async race-safety, auto-clear, loading spinner |
 
 ---
@@ -95,10 +95,10 @@ implementation. All implementation detail is package-internal.
 ## Architecture at a Glance
 
 ```
-smart_form_field/
+smart_multi_form_fields/
 │
 ├── lib/
-│   ├── smart_form_field.dart        ← BARREL EXPORT (only public surface)
+│   ├── smart_multi_form_fields.dart        ← BARREL EXPORT (only public surface)
 │   │
 │   └── src/ (package-internal, not exported)
 │       │
@@ -194,7 +194,7 @@ Future phases will add:
 ## How to Use (Phase 1)
 
 ```dart
-import 'package:smart_form_field/smart_form_field.dart';
+import 'package:smart_form_field/smart_multi_form_fields.dart';
 
 // 1. Create a GlobalKey for programmatic access
 final _nameKey = GlobalKey<SmartBaseShellState>();

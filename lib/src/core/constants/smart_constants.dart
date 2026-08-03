@@ -145,7 +145,8 @@ const String kDateAfterLastDateMessage = 'Date must be on or before';
 const String kDropdownNoOptionsMessage = 'No options available';
 
 /// Default error message when selected dropdown value is invalid.
-const String kDropdownInvalidSelectionMessage = 'Selected option is not available';
+const String kDropdownInvalidSelectionMessage =
+    'Selected option is not available';
 
 /// Default error message for unsupported file type.
 const String kFileTypeNotAllowedMessage = 'File type is not allowed';
@@ -201,12 +202,7 @@ const List<String> kDefaultImageExtensions = [
 const List<String> kDefaultPdfExtensions = ['pdf'];
 
 /// Default allowed document extensions.
-const List<String> kDefaultDocumentExtensions = [
-  'pdf',
-  'doc',
-  'docx',
-  'txt',
-];
+const List<String> kDefaultDocumentExtensions = ['pdf', 'doc', 'docx', 'txt'];
 
 /// Height factor for dropdown bottom sheet (70% of screen height).
 const double kDropdownSheetHeightFactor = 0.7;
