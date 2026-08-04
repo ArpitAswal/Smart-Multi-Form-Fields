@@ -15,6 +15,7 @@
 
 import 'package:flutter/material.dart';
 import 'fields/smart_text_field_impl.dart';
+import 'fields/smart_password_field_impl.dart';
 
 import '../config/smart_field_config.dart';
 
@@ -102,7 +103,8 @@ class SmartFormField extends StatelessWidget {
   ///   ),
   /// )
   /// ```
-  const SmartFormField({required this.config, super.key}) : _innerKey = key;
+  // ignore: use_key_in_widget_constructors
+  const SmartFormField({required this.config, Key? key}) : _innerKey = key;
 
   /// The configuration object (sealed base class).
   ///
@@ -127,6 +129,12 @@ class SmartFormField extends StatelessWidget {
     return switch (config) {
       // PHASE 1 - Implemented
       final SmartTextConfig c => SmartTextFieldImpl(key: _innerKey, config: c),
+
+      // PHASE 2 - Stub
+      final SmartPasswordConfig c => SmartPasswordFieldImpl(
+        key: _innerKey,
+        config: c,
+      ),
     };
   }
 }

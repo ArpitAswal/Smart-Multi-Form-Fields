@@ -16,9 +16,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../core/enums/password_strength.dart';
 import '../core/enums/smart_field_type.dart';
 
 part 'smart_text_config.dart';
+part 'smart_password_config.dart';
 
 /// Base sealed configuration class for all SmartFormField types.
 ///

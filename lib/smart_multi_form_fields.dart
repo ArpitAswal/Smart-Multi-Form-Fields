@@ -35,6 +35,11 @@ export 'src/config/smart_field_config.dart';
 /// Enumeration of all supported field types (documentation only)
 export 'src/core/enums/smart_field_type.dart' show SmartFieldType;
 
+/// Password strength levels and scoring utility
+export 'src/core/enums/password_strength.dart' show PasswordStrength;
+export 'src/core/utils/password_strength_scorer.dart'
+    show PasswordStrengthScorer;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // PUBLIC: Validators
 // ─────────────────────────────────────────────────────────────────────────────

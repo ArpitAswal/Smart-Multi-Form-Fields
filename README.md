@@ -2,8 +2,6 @@
 
 A production-grade, type-safe Flutter form field package that provides a **single public widget** (`SmartFormField`) capable of rendering multiple input types through a sealed configuration hierarchy.
 
-**Current status:** Text field is fully implemented. Password, Phone, OTP, Date, Dropdown, and File configs exist for compile-time type safety. See the status table below.
-
 ---
 
 ## Implementation Status
@@ -11,7 +9,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 | Type | Config | Status |
 |---|---|---|
 | Text | `SmartTextConfig` | ✅ Complete |
-| Password | `SmartPasswordConfig` | 🟡 Built internally |
+| Password | `SmartPasswordConfig` | ✅ Complete |
 | Phone | `SmartPhoneConfig` | ⏳ Stub |
 | OTP | `SmartOtpConfig` | ⏳ Stub |
 | Date | `SmartDateConfig` | ⏳ Stub |
@@ -25,7 +23,9 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 - 📱 **Supported Platforms**: Tested and officially supported on **Android** & **iOS**.
 - 🎯 **Single Public Widget**: `SmartFormField(config: ...)` for every input type.
 - 🔒 **Type-Safe Sealed Configs**: `SmartFieldConfig` is sealed — compile-time safety, zero dead properties.
-- 🛠 **Built-in Validation**: Required check, `minLength`, `maxLength`, custom validator chain (`SmartValidators.email`).
+- 🛡️ **Built-in Validation**: Required check, `minLength`, `maxLength`, custom validator chain (`SmartValidators.email`).
+- 🔑 **Password Strength & Custom Scoring**: Animated 4-segment strength meter, custom scoring algorithms, custom meter UI, obscuring character selection (`•`, `*`), custom eye icons.
+- 🔄 **Confirm Password Matching**: Real-time exact string match validation via `confirmPasswordController`.
 - ✍️ **Formatting & Capitalization**: `autoCapitalizeWords`, custom `inputFormatters`, auto-trimming.
 - 🔌 **External Controller**: Optional `controller` property — you own disposal if provided, package handles it if omitted.
 - 🎨 **Automatic Theming**: Seamlessly inherits app `InputDecorationTheme` and light/dark `ColorScheme`.
@@ -38,7 +38,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 
 ```yaml
 dependencies:
-  smart_multi_form_fields: ^1.0.0
+  smart_multi_form_fields: ^1.1.0
 ```
 
 ---
@@ -51,12 +51,17 @@ import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
 ### SmartTextFormField Preview
 
-<p align="center">
-  <br><img src="doc/example/text_field_demo/text_field_demo1.png" width="250" alt="SmartTextFormField"/> 
-  <br><img src="doc/example/text_field_demo/text_field_demo2.png" width="250" alt="SmartTextFormField"/> 
+<p align="left">
+ <img width="250" alt="text_field_demo1" src="https://github.com/user-attachments/assets/2e9cbb03-65cf-498d-a563-7569db1dd1e9"/>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img width="250" alt="text_field_demo2" src="https://github.com/user-attachments/assets/f812fcb8-0af7-412e-8ade-b57a48eb8a03"/>
 </p>
 
-### 1. Basic Text Input & Validation
+---
+
+### Section 1: Text Input (`SmartTextConfig`)
+
+#### 1. Basic Text Input & Validation
 
 ```dart
 SmartFormField(
@@ -73,7 +78,7 @@ SmartFormField(
 )
 ```
 
-### 2. Email Field with Built-in Validator
+#### 2. Email Field with Built-in Validator
 
 ```dart
 SmartFormField(
@@ -87,7 +92,7 @@ SmartFormField(
 )
 ```
 
-### 3. Multiline & Character Counter (Bio / Notes)
+#### 3. Multiline & Character Counter (Bio / Notes)
 
 ```dart
 SmartFormField(
@@ -103,7 +108,7 @@ SmartFormField(
 )
 ```
 
-### 4. Auto-Clear Button & Icons
+#### 4. Auto-Clear Button & Icons
 
 ```dart
 SmartFormField(
@@ -116,7 +121,7 @@ SmartFormField(
 )
 ```
 
-### 5. Async Search Field with Debounce
+#### 5. Async Search Field with Debounce
 
 ```dart
 SmartFormField(
@@ -134,7 +139,7 @@ SmartFormField(
 )
 ```
 
-### 6. External Controller & Focus Traversal
+#### 6. External Controller & Focus Traversal
 
 ```dart
 final _nameController = TextEditingController();
@@ -151,12 +156,9 @@ SmartFormField(
 
 // Read or pre-fill value anytime:
 _nameController.text = 'Pre-filled';
-
-// Remember: If you pass your own controller, dispose it when your State disposes:
-// _nameController.dispose();
 ```
 
-### 7. Programmatic Validation via `GlobalKey`
+#### 7. Programmatic Validation via `GlobalKey`
 
 ```dart
 final _formKey = GlobalKey<SmartBaseShellState>();
@@ -174,6 +176,112 @@ void onSubmit() {
     print('Valid value: $value');
   }
 }
+```
+
+---
+
+### SmartTextFormField Preview
+
+<p align="left">
+<img width="250" alt="Screenshot_20260804_140732" src="https://github.com/user-attachments/assets/112a9303-0554-4ff4-8516-70d8015c6ebd" />
+ &nbsp;&nbsp;&nbsp;&nbsp;
+<img width="250" alt="Screenshot_20260804_140802" src="https://github.com/user-attachments/assets/37e62b42-be6b-4e7d-9668-b50484a45a1d" />
+</p>
+
+---
+
+### Section 2: Password Input (`SmartPasswordConfig`)
+
+#### 1. Password with Strength Meter
+
+```dart
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Password',
+    hint: 'Enter your password',
+    isRequired: true,
+    minPasswordLength: 8,
+    showStrengthMeter: true, // Animated 4-segment strength bar
+  ),
+)
+```
+
+#### 2. Strict Password with Complexity Rules
+
+```dart
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Strong Password',
+    isRequired: true,
+    minPasswordLength: 8,
+    requireUppercase: true,   // Must include A-Z
+    requireLowercase: true,   // Must include a-z
+    requireDigit: true,       // Must include 0-9
+    requireSpecialChar: true, // Must include !@#$%^&*
+  ),
+)
+```
+
+#### 3. Confirm Password Match Validation
+
+```dart
+final _passwordController = TextEditingController();
+
+// Original password field
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Password',
+    controller: _passwordController,
+    isRequired: true,
+  ),
+)
+
+// Confirm password field — compares value against original field
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Confirm Password',
+    confirmPasswordController: _passwordController,
+    confirmMismatchMessage: 'Passwords do not match',
+    showStrengthMeter: false,
+    isRequired: true,
+  ),
+)
+```
+
+#### 4. Custom Obscuring Character & Custom Toggle Icon
+
+```dart
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Custom Password',
+    obscuringCharacter: '*', // Mask symbol (* instead of default •)
+    toggleIconBuilder: (isObscured) => Icon(
+      isObscured ? Icons.lock_outline : Icons.lock_open_outlined,
+      color: Colors.blue,
+      size: 20,
+    ),
+  ),
+)
+```
+
+#### 5. Custom Strength Scorer & Custom Strength UI Builder
+
+```dart
+SmartFormField(
+  config: SmartPasswordConfig(
+    label: 'Custom Policy Password',
+    // Custom scoring algorithm
+    customStrengthScorer: (password, minLength) {
+      if (password.length < minLength) return PasswordStrength.weak;
+      if (password.contains('123456')) return PasswordStrength.weak;
+      return PasswordStrengthScorer.score(password, minLength: minLength);
+    },
+    // Custom strength meter UI replacement
+    strengthMeterBuilder: (context, strength) {
+      return Text('Strength: ${strength.label}', style: TextStyle(color: strength.color));
+    },
+  ),
+)
 ```
 
 ---
@@ -205,6 +313,30 @@ void onSubmit() {
 | `onDebouncedChanged` | `ValueChanged<String>?` | Sync callback invoked after debounce delay |
 | `onSearchAsync` | `Future<void> Function(query, isCurrent)?` | Async search callback with stale response checker |
 | `showSearchLoadingIndicator` | `bool` | Auto-swaps suffix icon to spinner during async search |
+
+---
+
+## `SmartPasswordConfig` Property Reference
+
+| Property | Type | Description |
+|---|---|---|
+| `label` | `String?` | Field label header shown above input |
+| `hint` | `String?` | Placeholder text inside input |
+| `helperText` | `String?` | Supporting text shown below field |
+| `isRequired` | `bool` | Adds `*` asterisk and runs empty validation |
+| `obscuringCharacter` | `String` | Mask symbol used when obscured (default: `'•'`) |
+| `showToggleIcon` | `bool` | Renders visibility eye icon toggle (default: `true`) |
+| `toggleIconBuilder` | `Widget Function(bool isObscured)?` | Builder for custom visibility toggle icon |
+| `showStrengthMeter` | `bool` | Renders animated 4-segment password strength bar (default: `true`) |
+| `strengthMeterBuilder` | `Widget Function(BuildContext, PasswordStrength)?` | Builder for replacing default strength meter UI |
+| `customStrengthScorer` | `PasswordStrength Function(String, int)?` | Custom algorithm function for password strength scoring |
+| `minPasswordLength` | `int` | Minimum password length requirement & strength threshold baseline (default: 8) |
+| `requireUppercase` | `bool` | Requires at least one uppercase letter `[A-Z]` |
+| `requireLowercase` | `bool` | Requires at least one lowercase letter `[a-z]` |
+| `requireDigit` | `bool` | Requires at least one numeric digit `[0-9]` |
+| `requireSpecialChar` | `bool` | Requires at least one special character `[!@#$%^&*...]` |
+| `confirmPasswordController` | `TextEditingController?` | Controller of original password field for match validation |
+| `confirmMismatchMessage` | `String?` | Custom error message when confirm password does not match |
 
 ---
 

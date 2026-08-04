@@ -6,6 +6,7 @@
 // Each demo screen tests specific features of that field type.
 
 import 'package:flutter/material.dart';
+import 'password_demo_screen.dart';
 import 'text_demo_screen.dart';
 
 /// Home screen showing all available field type demos.
@@ -60,9 +61,9 @@ class AllFieldsDemoScreen extends StatelessWidget {
           _DemoCard(
             title: 'Password Field',
             subtitle: 'Password with visibility toggle',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
+            status: '✅ Complete',
+            statusColor: Colors.green,
+            onTap: () => _navigateTo(context, const PasswordDemoScreen()),
           ),
           const SizedBox(height: 12),
           _DemoCard(

@@ -52,7 +52,9 @@ implementation. All implementation detail is package-internal.
 
 ---
 
-## Key Features (Phase 1 — Text Field)
+## Key Features (Phases 1 & 2 — Text & Password Fields)
+
+### Text Field (`SmartTextConfig`)
 
 | Feature | Details |
 |---|---|
@@ -90,6 +92,21 @@ implementation. All implementation detail is package-internal.
 | App-wide theming | Automatically matches your app's existing theme (light/dark); respects any styling you've already set up; override any individual field when needed |
 | Search preset | `SmartTextConfig.search()` — debounce, async race-safety, auto-clear, loading spinner |
 
+### Password Field (`SmartPasswordConfig`)
+
+| Feature | Details |
+|---|---|
+| Visibility toggle | Built-in eye icon (`showToggleIcon: true`) with accessibility tooltips |
+| Custom toggle icon | Developer-supplied widget builder (`toggleIconBuilder`) |
+| Obscuring character | Select custom mask symbol (`obscuringCharacter: '*'`) |
+| Strength meter | Animated 4-segment color-coded strength bar (`SmartStrengthMeter`) |
+| Min length baseline | Passwords shorter than `minPasswordLength` remain `Weak` until threshold met |
+| Complexity rules | Opt-in boolean flags (`requireUppercase`, `requireLowercase`, `requireDigit`, `requireSpecialChar`) |
+| Confirm password match | Real-time exact string match validation via `confirmPasswordController` |
+| Custom strength scorer | Developer-supplied algorithm callback (`customStrengthScorer`) |
+| Custom strength UI | Developer-supplied strength bar widget builder (`strengthMeterBuilder`) |
+| Performance compiled regex | Compiled `static final` RegExp patterns preventing keystroke garbage collection allocations |
+
 ---
 
 ## Architecture at a Glance
@@ -125,7 +142,8 @@ smart_multi_form_fields/
 │       ├── widgets/
 │       │   ├── smart_form_field.dart          (the dispatcher)
 │       │   ├── base/
-│       │   │   └── smart_base_shell.dart      (template method base)
+│       │   │   ├── smart_base_shell.dart      (template method base)
+│       │   │   └── smart_strength_meter.dart  (animated strength bar)
 │       │   └── fields/                        (implementations)
 │       │       ├── smart_text_field_impl.dart
 │       │       ├── smart_password_field_impl.dart
@@ -153,9 +171,9 @@ smart_multi_form_fields/
 │           └── file_demo_screen.dart
 │
 ├── PROGRESS.md                      (tracking document)
-├── ARCHITECTURE.md                  (this file)
+├── ARCHITECTURE.md                  (design principles & rules)
 ├── AGENTS.md                        (AI working rules)
-├── PACKAGE_SUMMARY.md                   (overview)
+├── PACKAGE_SUMMARY.md               (overview)
 ├── pubspec.yaml
 └── README.md
 ```
@@ -182,7 +200,7 @@ smart_multi_form_fields/
 
 ## Dependencies
 
-Phase 1 requires **no external dependencies** — Flutter built-ins only.
+Phases 1–2 require **no external dependencies** — Flutter built-ins only.
 
 Future phases will add:
 - `intl_phone_field` (Phase 3 — country code picker)
@@ -191,35 +209,48 @@ Future phases will add:
 
 ---
 
-## How to Use (Phase 1)
+## How to Use
 
 ```dart
-import 'package:smart_form_field/smart_multi_form_fields.dart';
+import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
-// 1. Create a GlobalKey for programmatic access
+// 1. Text Field Example
 final _nameKey = GlobalKey<SmartBaseShellState>();
 
-// 2. Place the field in your widget tree
 SmartFormField(
   key: _nameKey,
   config: SmartTextConfig(
     label: 'Full Name',
     hint: 'Enter your name',
-    helperText: 'As shown on your ID',
     isRequired: true,
     autoCapitalizeWords: true,
-    maxLength: 100,
     validators: [
-      (v) => v != null && v.length < 3 ? 'Too short' : null,
+      (v) => v != null && v.length < 3 ? 'Name must be at least 3 characters' : null,
     ],
   ),
-)
+);
 
-// 3. Validate on form submit
+// 2. Password Field Example with Strength Meter
+final _passwordKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: _passwordKey,
+  config: SmartPasswordConfig(
+    label: 'Password',
+    hint: 'Enter your password',
+    isRequired: true,
+    minPasswordLength: 8,
+    showStrengthMeter: true,
+  ),
+);
+
+// 3. Programmatic Validation on Submit
 void _onSubmit() {
-  final error = _nameKey.currentState?.validate();
-  if (error == null) {
-    final name = _nameKey.currentState?.value ?? '';
+  final nameError = _nameKey.currentState?.validate();
+  final passwordError = _passwordKey.currentState?.validate();
+  if (nameError == null && passwordError == null) {
+    final name = _nameKey.currentState?.value;
+    final password = _passwordKey.currentState?.value;
     // proceed
   }
 }
@@ -235,4 +266,4 @@ flutter pub get
 flutter run
 ```
 
-Navigate to **Text Field Demo** from the home screen to test all Phase 1 features.
+Navigate to **Text Field Demo** or **Password Field Demo** from the home screen to test all Phase 1 & 2 features interactively.

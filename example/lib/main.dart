@@ -21,9 +21,64 @@ class SmartFormFieldExampleApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Smart Form Field Example',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF02569B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF02569B),
+          brightness: Brightness.light,
+        ),
         useMaterial3: true,
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF54C5F8), width: 1.5),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF54C5F8), width: 1.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF02569B), width: 2.0),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.red.shade700, width: 2.0),
+          ),
+        ),
       ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF02569B),
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF02569B), width: 1.5),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF02569B), width: 1.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF54C5F8), width: 2.0),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.red.shade700, width: 1.5),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.redAccent, width: 2.0),
+          ),
+        ),
+      ),
+      themeMode: ThemeMode.system,
       home: const ExampleFormScreen(),
     );
   }
@@ -40,21 +95,35 @@ class ExampleFormScreen extends StatefulWidget {
 class _ExampleFormScreenState extends State<ExampleFormScreen> {
   final _nameKey = GlobalKey<SmartBaseShellState>();
   final _emailKey = GlobalKey<SmartBaseShellState>();
-  final _bioKey = GlobalKey<SmartBaseShellState>();
+  final _passwordKey = GlobalKey<SmartBaseShellState>();
+  final _confirmKey = GlobalKey<SmartBaseShellState>();
+
+  final _passwordController = TextEditingController();
 
   String? _submittedData;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   void _submitForm() {
     final nameError = _nameKey.currentState?.validate();
     final emailError = _emailKey.currentState?.validate();
-    final bioError = _bioKey.currentState?.validate();
+    final passwordError = _passwordKey.currentState?.validate();
+    final confirmError = _confirmKey.currentState?.validate();
 
-    if (nameError == null && emailError == null && bioError == null) {
+    if (nameError == null &&
+        emailError == null &&
+        passwordError == null &&
+        confirmError == null) {
       setState(() {
         _submittedData =
             'Name: ${_nameKey.currentState?.value}\n'
             'Email: ${_emailKey.currentState?.value}\n'
-            'Bio: ${_bioKey.currentState?.value}';
+            'Password: ${_passwordKey.currentState?.value}';
+        'Password: ${_confirmKey.currentState?.value}';
       });
     }
   }
@@ -82,6 +151,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // ── 1. Full Name Input ──────────────────────────────────────────
             SmartFormField(
               key: _nameKey,
               config: SmartTextConfig(
@@ -93,6 +163,8 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
               ),
             ),
             const SizedBox(height: 16),
+
+            // ── 2. Email Address Input ──────────────────────────────────────
             SmartFormField(
               key: _emailKey,
               config: SmartTextConfig(
@@ -104,21 +176,38 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
               ),
             ),
             const SizedBox(height: 16),
+
+            // ── 3. Password Input with Strength Meter ───────────────────────
             SmartFormField(
-              key: _bioKey,
-              config: SmartTextConfig(
-                label: 'Bio',
-                hint: 'Tell us about yourself...',
-                maxLength: 150,
-                maxLines: 3,
-                minLines: 2,
-                prefixIcon: const Icon(Icons.info),
+              key: _passwordKey,
+              config: SmartPasswordConfig(
+                label: 'Password',
+                hint: 'Enter your password',
+                isRequired: true,
+                minPasswordLength: 8,
+                showStrengthMeter: true,
+                controller: _passwordController,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── 4. Confirm Password Match Input ──────────────────────────────
+            SmartFormField(
+              key: _confirmKey,
+              config: SmartPasswordConfig(
+                label: 'Confirm Password',
+                hint: 'Re-enter your password',
+                isRequired: true,
+                showStrengthMeter: false,
+                confirmPasswordController: _passwordController,
+                confirmMismatchMessage: 'Passwords do not match',
               ),
             ),
             const SizedBox(height: 24),
+
             ElevatedButton(
               onPressed: _submitForm,
-              child: const Text('Submit Form'),
+              child: const Text('Submit Registration'),
             ),
             if (_submittedData != null) ...[
               const SizedBox(height: 24),

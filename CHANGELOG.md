@@ -1,3 +1,25 @@
+## 1.1.0
+
+### Added
+
+**Password Field (`SmartPasswordConfig` / `SmartPasswordFieldImpl`)**
+- Production-grade password field rendering with full feature parity across login, signup, and reset forms.
+- **Animated Password Strength Meter**: 4-segment color-coded strength bar (`SmartStrengthMeter`) with live accessibility label announcements for screen readers.
+- **Min Length Baseline**: Password strength stays `Weak` until `minPasswordLength` threshold baseline is reached.
+- **Granular Complexity Validation Rules**: Opt-in rule flags (`requireUppercase`, `requireLowercase`, `requireDigit`, `requireSpecialChar`).
+- **Confirm Password Matching**: Real-time exact string match validation via `confirmPasswordController` and custom error message (`confirmMismatchMessage`).
+- **Custom Obscuring Character**: `obscuringCharacter` property allowing developers to set custom mask characters (e.g. `'*'` or default `'•'`).
+- **Visibility Toggle Customization**: `showToggleIcon` toggle and `toggleIconBuilder` for developer-supplied eye icons.
+- **Custom Strength Scorer**: `customStrengthScorer` callback allowing developers to inject custom security policies overriding default `PasswordStrengthScorer`.
+- **Custom Strength Meter UI**: `strengthMeterBuilder` callback allowing complete replacement of default 4-segment strength bar widget tree.
+- **Custom Validators**: Fully supports custom validator lists (`validators: [...]`) running in sequence.
+
+### Performance & Memory Optimizations
+- **Static Compiled RegExp Allocation**: Optimized `PasswordStrengthScorer` and `SmartPasswordFieldImpl` regexes into compiled `static final` constants (`uppercaseRegExp`, `lowercaseRegExp`, `digitRegExp`, `specialCharRegExp`) to eliminate garbage collection allocations on rapid keystrokes.
+- **Keystroke Re-render Threshold Guard**: Added strength equality checks in `_onChanged` to prevent unnecessary widget rebuilds when strength scores remain unchanged.
+
+---
+
 ## 1.0.0
 
 Initial release — **Text field only**. Password, Phone, OTP, Date, Dropdown, and
