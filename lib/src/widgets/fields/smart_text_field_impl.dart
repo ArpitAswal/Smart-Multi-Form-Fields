@@ -475,6 +475,11 @@ class _SmartTextFieldImplState extends SmartBaseShellState<SmartTextFieldImpl> {
       _currentLength = value.length;
       minCharComplete = value.length >= (_cfg.minLength ?? 0);
     });
+    if (_cfg.validateMode == AutovalidateMode.always ||
+        (_cfg.validateMode == AutovalidateMode.onUserInteraction &&
+            errorText != null)) {
+      validate();
+    }
     _cfg.onChanged?.call(value);
 
     if (_cfg.onDebouncedChanged != null || _cfg.onSearchAsync != null) {

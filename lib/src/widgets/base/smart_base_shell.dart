@@ -59,7 +59,10 @@ abstract class SmartBaseShell extends StatefulWidget {
 ///
 /// Subclasses extend this to add field-specific state
 /// (e.g., _obscurePassword in password field, _selectedDate in date field).
-abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T> {
+abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
+    with AutomaticKeepAliveClientMixin<T> {
+  @override
+  bool get wantKeepAlive => true;
   /// The current validation error message, or null if valid.
   /// Updated by [_runValidation] and consumed by [_buildErrorText].
   /// Can be set externally via [setError].
@@ -233,6 +236,7 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T> {
   /// This defines the shared field structure that all fields follow.
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Column(
       // Align to left edge (start of cross axis)
       crossAxisAlignment: CrossAxisAlignment.start,

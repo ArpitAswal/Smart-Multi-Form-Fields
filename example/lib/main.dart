@@ -95,6 +95,7 @@ class ExampleFormScreen extends StatefulWidget {
 class _ExampleFormScreenState extends State<ExampleFormScreen> {
   final _nameKey = GlobalKey<SmartBaseShellState>();
   final _emailKey = GlobalKey<SmartBaseShellState>();
+  final _phoneKey = GlobalKey<SmartBaseShellState>();
   final _passwordKey = GlobalKey<SmartBaseShellState>();
   final _confirmKey = GlobalKey<SmartBaseShellState>();
 
@@ -111,19 +112,21 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
   void _submitForm() {
     final nameError = _nameKey.currentState?.validate();
     final emailError = _emailKey.currentState?.validate();
+    final phoneError = _phoneKey.currentState?.validate();
     final passwordError = _passwordKey.currentState?.validate();
     final confirmError = _confirmKey.currentState?.validate();
 
     if (nameError == null &&
         emailError == null &&
+        phoneError == null &&
         passwordError == null &&
         confirmError == null) {
       setState(() {
         _submittedData =
             'Name: ${_nameKey.currentState?.value}\n'
             'Email: ${_emailKey.currentState?.value}\n'
+            'Phone: ${_phoneKey.currentState?.value}\n'
             'Password: ${_passwordKey.currentState?.value}';
-        'Password: ${_confirmKey.currentState?.value}';
       });
     }
   }
@@ -173,6 +176,18 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
                 isRequired: true,
                 validators: [SmartValidators.email],
                 prefixIcon: const Icon(Icons.email),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── 3. Phone Number Input ────────────────────────────────────────
+            SmartFormField(
+              key: _phoneKey,
+              config: SmartPhoneConfig(
+                label: 'Phone Number',
+                defaultCountryCode: 'IN',
+                isRequired: true,
+                helperText: 'Enter a valid mobile number',
               ),
             ),
             const SizedBox(height: 16),

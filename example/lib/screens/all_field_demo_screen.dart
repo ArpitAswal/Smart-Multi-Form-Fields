@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'password_demo_screen.dart';
+import 'phone_demo_screen.dart';
 import 'text_demo_screen.dart';
 
 /// Home screen showing all available field type demos.
@@ -69,9 +70,9 @@ class AllFieldsDemoScreen extends StatelessWidget {
           _DemoCard(
             title: 'Phone Field',
             subtitle: 'Phone with country code picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
+            status: '✅ Complete',
+            statusColor: Colors.green,
+            onTap: () => _navigateTo(context, const PhoneDemoScreen()),
           ),
           const SizedBox(height: 12),
           _DemoCard(

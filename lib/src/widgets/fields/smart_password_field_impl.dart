@@ -286,6 +286,11 @@ class _SmartPasswordFieldImplState
         _strength = newStrength;
       });
     }
+    if (_cfg.validateMode == AutovalidateMode.always ||
+        (_cfg.validateMode == AutovalidateMode.onUserInteraction &&
+            errorText != null)) {
+      validate();
+    }
     _cfg.onChanged?.call(value);
   }
 

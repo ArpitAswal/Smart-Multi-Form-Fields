@@ -86,6 +86,7 @@ final class SmartPasswordConfig extends SmartFieldConfig {
   /// Creates a password field configuration.
   SmartPasswordConfig({
     // ── Shared base properties ─────────────────────────────────────────────
+    super.validateMode = AutovalidateMode.disabled,
     super.label,
     super.hint,
     super.helperText,
@@ -343,6 +344,7 @@ final class SmartPasswordConfig extends SmartFieldConfig {
 
   /// Returns a copy of this config with specified fields replaced.
   SmartPasswordConfig copyWith({
+    AutovalidateMode? validateMode,
     String? label,
     String? hint,
     String? helperText,
@@ -371,6 +373,7 @@ final class SmartPasswordConfig extends SmartFieldConfig {
     TextEditingController? confirmPasswordController,
     String? confirmMismatchMessage,
   }) => SmartPasswordConfig(
+    validateMode: validateMode ?? this.validateMode,
     label: label ?? this.label,
     hint: hint ?? this.hint,
     helperText: helperText ?? this.helperText,

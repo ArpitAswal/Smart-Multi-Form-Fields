@@ -136,6 +136,7 @@ final class SmartTextConfig extends SmartFieldConfig {
 
   SmartTextConfig({
     // Shared config parameters
+    super.validateMode = AutovalidateMode.disabled,
     super.label,
     super.hint,
     super.helperText,
@@ -534,6 +535,7 @@ final class SmartTextConfig extends SmartFieldConfig {
   /// final requiredConfig = baseConfig.copyWith(isRequired: true);
   /// ```
   SmartTextConfig copyWith({
+    AutovalidateMode? validateMode,
     String? label,
     String? hint,
     String? helperText,
@@ -576,6 +578,7 @@ final class SmartTextConfig extends SmartFieldConfig {
     bool? showSearchLoadingIndicator,
     bool? showClearButton,
   }) => SmartTextConfig(
+    validateMode: validateMode ?? this.validateMode,
     label: label ?? this.label,
     hint: hint ?? this.hint,
     helperText: helperText ?? this.helperText,

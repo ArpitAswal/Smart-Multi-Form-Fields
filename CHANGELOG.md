@@ -1,4 +1,24 @@
-## 1.1.0
+## 1.2.0
+
+### Added
+
+**Phone Field (`SmartPhoneConfig` / `SmartPhoneFieldImpl`)**
+- Country-code picker with flags, powered by `intl_phone_field_v2` internally (never exposed to consumers — no need to import it yourself)
+- Real per-country phone number format validation via `phone_numbers_parser` (libphonenumber-derived metadata), not just digit-count checks
+- `defaultCountryCode` — **required**, not auto-detected. Device locale/language settings are not a reliable proxy for a user's actual country (a phone set to "English (United States)" reports US even when physically elsewhere), so this package deliberately does not guess. You declare the country your app primarily targets; users outside it switch via the flag picker at any time.
+- `.value` (via `GlobalKey<SmartBaseShellState>.value`) returns the full E.164 number (e.g. `"+919876543210"`) — ready to send straight to your backend
+- Custom `validators` receive the raw national number only (no dial code), so your checks stay country-agnostic
+- `onCountryChanged` callback — fires with plain `(isoCode, dialCode)` strings whenever the user switches country, no third-party types leaked into your code
+- `invalidNumberMessage` — override the default validation error text
+- `showDropdownIcon` — hide the small chevron next to the flag (the flag itself stays tappable)
+- `flagsButtonPadding` / `flagsButtonMargin` — fine-tune spacing around the flag/dial-code button
+- `validateMode` (`AutovalidateMode`) — controls whether the field re-validates live as the user types (clears an existing error as soon as it's fixed) or only validates on explicit `validate()` calls
+- Unified error rendering: the field's error/helper text is rendered exclusively by the shared base shell (matching Text and Password fields) — the underlying picker package's own internal error text and length-check UI are fully suppressed so there is never a duplicate or conflicting error message
+- Full theming support consistent with Text/Password: respects your app's `InputDecorationTheme` automatically, falls back to a polished package default otherwise
+
+### Known Limitations
+
+- `defaultCountryCode` requires the developer to know their target market ahead of time; there is no automatic detection based on SIM/carrier or GPS (see the field's own doc comment for the reasoning)
 
 ### Added
 

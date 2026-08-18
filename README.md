@@ -10,7 +10,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 |---|---|---|
 | Text | `SmartTextConfig` | ✅ Complete |
 | Password | `SmartPasswordConfig` | ✅ Complete |
-| Phone | `SmartPhoneConfig` | ⏳ Stub |
+| Phone | `SmartPhoneConfig` | ✅ Complete |
 | OTP | `SmartOtpConfig` | ⏳ Stub |
 | Date | `SmartDateConfig` | ⏳ Stub |
 | Dropdown | `SmartDropdownConfig` | ⏳ Stub |
@@ -29,6 +29,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 - ✍️ **Formatting & Capitalization**: `autoCapitalizeWords`, custom `inputFormatters`, auto-trimming.
 - 🔌 **External Controller**: Optional `controller` property — you own disposal if provided, package handles it if omitted.
 - 🎨 **Automatic Theming**: Seamlessly inherits app `InputDecorationTheme` and light/dark `ColorScheme`.
+- ☎️ **Phone Field with Real Validation**: Country-code picker with flags, `libphonenumber`-derived per-country format validation, and E.164-formatted output — no manual dial-code string manipulation needed.
 - ⏱ **Debounced & Async Search**: `SmartTextConfig.search()` with race-condition-safe async execution.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
 
@@ -43,23 +44,21 @@ dependencies:
 
 ---
 
-## Usage Examples
+## Usage Examples & Previews
 
 ```dart
 import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 ```
 
-### SmartTextFormField Preview
-
-<p align="left">
- <img width="250" alt="text_field_demo1" src="https://github.com/user-attachments/assets/2e9cbb03-65cf-498d-a563-7569db1dd1e9"/>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img width="250" alt="text_field_demo2" src="https://github.com/user-attachments/assets/f812fcb8-0af7-412e-8ade-b57a48eb8a03"/>
-</p>
-
 ---
 
 ### Section 1: Text Input (`SmartTextConfig`)
+
+#### SmartTextField Previews
+
+| Basic Text & Email Validation | Bio Multiline & Character Counter |
+|:---:|:---:|
+| ![Text Field Demo 1](https://github.com/user-attachments/assets/2e9cbb03-65cf-498d-a563-7569db1dd1e9) | ![Text Field Demo 2](https://github.com/user-attachments/assets/f812fcb8-0af7-412e-8ade-b57a48eb8a03) |
 
 #### 1. Basic Text Input & Validation
 
@@ -180,17 +179,13 @@ void onSubmit() {
 
 ---
 
-### SmartTextFormField Preview
-
-<p align="left">
-<img width="250" alt="Screenshot_20260804_140732" src="https://github.com/user-attachments/assets/112a9303-0554-4ff4-8516-70d8015c6ebd" />
- &nbsp;&nbsp;&nbsp;&nbsp;
-<img width="250" alt="Screenshot_20260804_140802" src="https://github.com/user-attachments/assets/37e62b42-be6b-4e7d-9668-b50484a45a1d" />
-</p>
-
----
-
 ### Section 2: Password Input (`SmartPasswordConfig`)
+
+#### SmartPasswordField Previews
+
+| Strength Meter & Custom Policy | Custom Validators & Live Values Card |
+|:---:|:---:|
+| ![Password Field Demo 1](https://github.com/user-attachments/assets/112a9303-0554-4ff4-8516-70d8015c6ebd) | ![Password Field Demo 2](https://github.com/user-attachments/assets/37e62b42-be6b-4e7d-9668-b50484a45a1d) |
 
 #### 1. Password with Strength Meter
 
@@ -284,6 +279,58 @@ SmartFormField(
 )
 ```
 
+### Section 3: Phone Input (`SmartPhoneConfig`)
+
+#### SmartPhoneField Previews
+
+| Phone Field Implementation | Validation & Selection |
+|:---:|:---:|
+| ![Phone Field Demo 1](https://github.com/user-attachments/assets/9a946e84-e4e9-4a14-b923-1481d5ffde94) | ![Phone Field Demo 2](https://github.com/user-attachments/assets/aa4e83fc-f7de-40ce-b503-fd6696307b09) |
+
+#### 1. Basic Phone Field
+
+```dart
+SmartFormField(
+  config: SmartPhoneConfig(
+    label: 'Phone Number',
+    defaultCountryCode: 'IN', // required — pick your app's primary market
+    isRequired: true,
+    helperText: 'We\'ll text you a verification code',
+  ),
+)
+```
+
+#### 2. Custom Error Message & Country Change Callback
+
+```dart
+SmartFormField(
+  config: SmartPhoneConfig(
+    label: 'Phone Number',
+    defaultCountryCode: 'GB',
+    invalidNumberMessage: 'That doesn\'t look like a valid number',
+    onCountryChanged: (isoCode, dialCode) {
+      print('User switched to $isoCode ($dialCode)');
+    },
+  ),
+)
+```
+
+#### 3. Getting the Full E.164 Value
+
+```dart
+final _phoneKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: _phoneKey,
+  config: SmartPhoneConfig(label: 'Phone', defaultCountryCode: 'US'),
+)
+
+// Always returns the full international format, e.g. "+14155551234":
+final phone = _phoneKey.currentState?.value;
+```
+
+**Important:** `defaultCountryCode` is required by design — this package does not attempt to auto-detect a user's country from device locale, since a phone's display-language setting is not a reliable proxy for actual location. Set it to whichever country your app primarily targets; users elsewhere can switch via the flag picker at any time.
+
 ---
 
 ## `SmartTextConfig` Property Reference
@@ -337,6 +384,57 @@ SmartFormField(
 | `requireSpecialChar` | `bool` | Requires at least one special character `[!@#$%^&*...]` |
 | `confirmPasswordController` | `TextEditingController?` | Controller of original password field for match validation |
 | `confirmMismatchMessage` | `String?` | Custom error message when confirm password does not match |
+
+---
+
+## `SmartPhoneConfig` Property Reference
+
+| Property | Type | Description |
+|---|---|---|
+| `label` | `String?` | Field label header shown above input |
+| `hint` | `String?` | Placeholder text inside input |
+| `helperText` | `String?` | Supporting text shown below field |
+| `isRequired` | `bool` | Adds `*` asterisk and runs empty validation |
+| `defaultCountryCode` | `String` | **Required.** ISO 3166-1 alpha-2 starting country (e.g. `'IN'`, `'US'`, `'GB'`) |
+| `onCountryChanged` | `void Function(String isoCode, String dialCode)?` | Fires when the user picks a different country |
+| `invalidNumberMessage` | `String?` | Custom error message for format validation failure |
+| `showDropdownIcon` | `bool` | Show/hide the chevron next to the flag (flag stays tappable either way) |
+| `flagsButtonPadding` | `EdgeInsetsGeometry?` | Padding around the flag/dial-code button |
+| `flagsButtonMargin` | `EdgeInsets?` | Margin around the flag/dial-code button |
+| `validateMode` | `AutovalidateMode` | Controls live re-validation behavior as the user types |
+| `controller` | `TextEditingController?` | External controller override (holds the national number) |
+| `focusNode` / `nextFocusNode` | `FocusNode?` | External focus control / focus traversal target |
+| `validators` | `List<SmartValidator>` | Custom validators — receive the raw national number, no dial code |
+
+---
+
+## 🤝 Community, Feedback & Contributing
+
+### Why use `smart_multi_form_fields`?
+Form building in Flutter shouldn't require copy-pasting hundreds of lines of `TextFormField` boilerplate or mixing separate third-party packages for every input type. 
+
+`smart_multi_form_fields` unifies all your form fields into a **single, production-grade widget** with compile-time type safety, theme adaptability, built-in validation rules, animated strength feedback, and zero maintenance bloat.
+
+If this package saves you development time or makes your Flutter codebase cleaner, please **⭐ star the repository on [GitHub](https://github.com/ArpitAswal/Smart-Multi-Form-Fields)** to support the project!
+
+---
+
+### 🐛 How to Report Issues & Request Features
+
+We welcome feature requests, bug reports, and pull requests! To ensure issues are resolved as quickly as possible, please follow these guidelines when opening a GitHub issue.
+
+#### Steps to File an Issue:
+1. Check existing [GitHub Issues](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/issues) to verify your bug or feature request hasn't already been reported.
+2. Click **New Issue** on the repository's Issues tab.
+3. Provide the required details listed below.
+
+#### Required Issue Details Checklist:
+- 📌 **Environment Info**: Include output of `flutter doctor -v` (Flutter SDK and Dart versions).
+- 📦 **Package Version**: State the package version used (e.g. `smart_multi_form_fields: ^1.1.0`).
+- 🧩 **Config Type**: Specify which configuration was used (e.g. `SmartTextConfig` or `SmartPasswordConfig`).
+- 📝 **Minimal Reproducible Code**: Provide a complete, self-contained Flutter snippet reproducing the behavior.
+- 🎯 **Expected vs Actual Behavior**: Clearly describe what should happen vs what actually occurred.
+- 📷 **Screenshots / Logs**: Attach error stack traces or visual screenshots if applicable.
 
 ---
 

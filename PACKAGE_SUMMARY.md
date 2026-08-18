@@ -52,7 +52,7 @@ implementation. All implementation detail is package-internal.
 
 ---
 
-## Key Features (Phases 1 & 2 — Text & Password Fields)
+## Key Features (Phases 1–3 — Text, Password & Phone Fields)
 
 ### Text Field (`SmartTextConfig`)
 
@@ -106,6 +106,22 @@ implementation. All implementation detail is package-internal.
 | Custom strength scorer | Developer-supplied algorithm callback (`customStrengthScorer`) |
 | Custom strength UI | Developer-supplied strength bar widget builder (`strengthMeterBuilder`) |
 | Performance compiled regex | Compiled `static final` RegExp patterns preventing keystroke garbage collection allocations |
+
+### Phone Field (`SmartPhoneConfig`)
+
+| Feature | Details |
+|---|---|
+| Country picker | Flag + dial code, tap to open searchable country list (powered internally by `intl_phone_field_v2` — never imported by consumers) |
+| Required starting country | `defaultCountryCode` — deliberately required, not auto-detected (device locale is not a reliable proxy for actual location) |
+| Real validation | Per-country format checking via `phone_numbers_parser` (libphonenumber-derived), not just digit counts |
+| E.164 output | `.value` always returns the full international format, e.g. `+919876543210` |
+| Country-agnostic custom validators | `validators` receive the raw national number only, no dial code to strip yourself |
+| Country-change callback | `onCountryChanged(isoCode, dialCode)` — plain strings, no third-party types leaked |
+| Custom error message | `invalidNumberMessage` override |
+| Dropdown icon toggle | `showDropdownIcon` — flag remains tappable either way |
+| Spacing control | `flagsButtonPadding` / `flagsButtonMargin` |
+| Live re-validation | `validateMode` (`AutovalidateMode`) |
+| Unified error UI | Same single-source-of-truth error rendering as Text/Password — the underlying picker's own error text is fully suppressed |
 
 ---
 
@@ -186,8 +202,8 @@ smart_multi_form_fields/
 |---|---|---|
 | 1 | Architecture + Text Field | ✅ Complete |
 | 2 | Password Field | ✅ Complete |
-| 3 | Phone Field | ⏳ Next — not started |
-| 4 | OTP Field | ⏳ Planned |
+| 3 | Phone Field | ✅ Complete |
+| 4 | OTP Field | ⏳ Next — not started |
 | 5 | Date / Time Picker | ⏳ Planned |
 | 6 | Searchable Dropdown | ⏳ Planned |
 | 7 | File / Image Picker | ⏳ Planned |
@@ -202,8 +218,11 @@ smart_multi_form_fields/
 
 Phases 1–2 require **no external dependencies** — Flutter built-ins only.
 
+Phase 3 (Phone) adds two dependencies, both MIT-licensed, package-internal only (never exposed to consumers):
+- `intl_phone_field_v2` — country picker UI (maintained fork; the original `intl_phone_field` was showing signs of going unmaintained)
+- `phone_numbers_parser` — real per-country phone number validation
+
 Future phases will add:
-- `intl_phone_field` (Phase 3 — country code picker)
 - `intl` (Phase 5 — date formatting)
 - `image_picker` + `file_picker` (Phase 7 — file attachments)
 
@@ -244,7 +263,23 @@ SmartFormField(
   ),
 );
 
-// 3. Programmatic Validation on Submit
+// 3. Phone Field Example
+final _phoneKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+key: _phoneKey,
+config: SmartPhoneConfig(
+label: 'Phone Number',
+defaultCountryCode: 'IN', // required — your app's primary market
+isRequired: true,
+helperText: 'Enter a valid mobile number',
+),
+);
+
+// Value is always full E.164 format:
+final phone = _phoneKey.currentState?.value; // "+919876543210"
+
+// 4. Programmatic Validation on Submit
 void _onSubmit() {
   final nameError = _nameKey.currentState?.validate();
   final passwordError = _passwordKey.currentState?.validate();

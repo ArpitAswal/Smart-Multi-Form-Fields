@@ -21,6 +21,11 @@ import '../core/enums/smart_field_type.dart';
 
 part 'smart_text_config.dart';
 part 'smart_password_config.dart';
+part 'smart_phone_config.dart';
+part 'smart_otp_config.dart';
+part 'smart_date_config.dart';
+part 'smart_dropdown_config.dart';
+part 'smart_file_config.dart';
 
 /// Base sealed configuration class for all SmartFormField types.
 ///
@@ -94,10 +99,22 @@ sealed class SmartFieldConfig {
     required this.textInputAction,
     required this.onChanged,
     required this.onSubmitted,
+    this.validateMode = AutovalidateMode.disabled,
   });
 
   /// The enum representation of this field's type.
   SmartFieldType get type;
+
+  /// Displayed above the input field for accessibility and user guidance.
+  ///
+  /// Required for all fields (best practice for accessibility).
+  /// Shown with a red asterisk (*) when [isRequired] is true.
+  ///
+  /// Example: "Email Address", "Password", "Phone Number"
+  /// How this field should automatically validate itself.
+  ///
+  /// Defaults to [AutovalidateMode.disabled].
+  final AutovalidateMode validateMode;
 
   /// Displayed above the input field for accessibility and user guidance.
   ///
