@@ -52,23 +52,21 @@ const Color kStrengthVeryStrong = Color(0xFF1B5E20);
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Default number of OTP boxes rendered (6 digits).
-/// Customizable via [SmartOtpConfig.otpLength].
-const int kDefaultOtpLength = 6;
-
-/// Default character displayed in masked OTP boxes.
-const String kDefaultOtpObscureCharacter = '●';
 
 /// Gap between individual OTP boxes (in logical pixels).
 const double kOtpBoxGap = 8.0;
 
-/// Width of a single OTP input box (logical pixels).
-const double kOtpBoxWidth = 48.0;
+/// Width and height of each OTP box (square).
+const double kOtpBoxSize = 48.0;
 
-/// Height of a single OTP input box (logical pixels).
-const double kOtpBoxHeight = 56.0;
+/// Corner radius of each OTP box.
+const double kOtpBoxBorderRadius = 10.0;
 
-/// Duration of OTP field shake animation (wrong OTP feedback).
-const Duration kOtpShakeDuration = Duration(milliseconds: 400);
+/// Border width for an OTP box in its normal (non-focused) state.
+const double kOtpBoxBorderWidth = 1.5;
+
+/// Border width for the currently-focused OTP box.
+const double kOtpBoxFocusedBorderWidth = 2.0;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FIELD LAYOUT CONSTANTS (applies to all field types)

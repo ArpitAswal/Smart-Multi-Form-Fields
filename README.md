@@ -11,7 +11,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 | Text | `SmartTextConfig` | ✅ Complete |
 | Password | `SmartPasswordConfig` | ✅ Complete |
 | Phone | `SmartPhoneConfig` | ✅ Complete |
-| OTP | `SmartOtpConfig` | ⏳ Stub |
+| OTP | `SmartOtpConfig` | ✅ Complete |
 | Date | `SmartDateConfig` | ⏳ Stub |
 | Dropdown | `SmartDropdownConfig` | ⏳ Stub |
 | File | `SmartFileConfig` | ⏳ Stub |
@@ -32,6 +32,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 - ☎️ **Phone Field with Real Validation**: Country-code picker with flags, `libphonenumber`-derived per-country format validation, and E.164-formatted output — no manual dial-code string manipulation needed.
 - ⏱ **Debounced & Async Search**: `SmartTextConfig.search()` with race-condition-safe async execution.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
+- 🔢 **OTP / PIN Field**: Segmented box UI, native SMS autofill, zero-touch controller-based interception support, optional PIN-style masking, auto-submit on completion — zero external dependencies.
 
 ---
 
@@ -39,7 +40,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 
 ```yaml
 dependencies:
-  smart_multi_form_fields: ^1.1.0
+  smart_multi_form_fields: ^1.3.0
 ```
 
 ---
@@ -58,7 +59,7 @@ import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
 | Basic Text & Email Validation | Bio Multiline & Character Counter |
 |:---:|:---:|
-| ![Text Field Demo 1](https://github.com/user-attachments/assets/2e9cbb03-65cf-498d-a563-7569db1dd1e9) | ![Text Field Demo 2](https://github.com/user-attachments/assets/f812fcb8-0af7-412e-8ade-b57a48eb8a03) |
+| ![Text Field Demo 1](assets/basic_text_email_validation.png) | ![Text Field Demo 2](assets/text_multiline_character_counter.png) |
 
 #### 1. Basic Text Input & Validation
 
@@ -185,7 +186,7 @@ void onSubmit() {
 
 | Strength Meter & Custom Policy | Custom Validators & Live Values Card |
 |:---:|:---:|
-| ![Password Field Demo 1](https://github.com/user-attachments/assets/112a9303-0554-4ff4-8516-70d8015c6ebd) | ![Password Field Demo 2](https://github.com/user-attachments/assets/37e62b42-be6b-4e7d-9668-b50484a45a1d) |
+| ![Password Field Demo 1](assets/strength_meter.png) | ![Password Field Demo 2](assets/custom_password_validators.png) |
 
 #### 1. Password with Strength Meter
 
@@ -285,7 +286,7 @@ SmartFormField(
 
 | Phone Field Implementation | Validation & Selection |
 |:---:|:---:|
-| ![Phone Field Demo 1](https://github.com/user-attachments/assets/9a946e84-e4e9-4a14-b923-1481d5ffde94) | ![Phone Field Demo 2](https://github.com/user-attachments/assets/aa4e83fc-f7de-40ce-b503-fd6696307b09) |
+| ![Phone Field Demo 1](assets/phone_field.png) | ![Phone Field Demo 2](assets/custom_flag_phone.png) |
 
 #### 1. Basic Phone Field
 
@@ -330,6 +331,84 @@ final phone = _phoneKey.currentState?.value;
 ```
 
 **Important:** `defaultCountryCode` is required by design — this package does not attempt to auto-detect a user's country from device locale, since a phone's display-language setting is not a reliable proxy for actual location. Set it to whichever country your app primarily targets; users elsewhere can switch via the flag picker at any time.
+
+### Section 4: OTP / PIN Input (`SmartOtpConfig`)
+
+SmartOtpField Previews
+
+| Basic 6-Digit OTP | Auto-Submit & Autofill |
+|---|---|
+| ![OTP Demo 1](assets/basic_otp_code.png) | ![OTP Demo 2](assets/autofill_code.png) |
+
+#### 1. Basic 6-Digit OTP
+
+```dart
+SmartFormField(
+  config: SmartOtpConfig(
+    label: 'Verification Code',
+    helperText: 'Sent to your phone via SMS',
+    isRequired: true,
+  ),
+)
+```
+
+#### 2. Auto-Submit on Completion
+
+```dart
+SmartFormField(
+  config: SmartOtpConfig(
+    label: 'Verification Code',
+    autoSubmit: true,
+    onSubmitted: (code) => verifyOtp(code),
+  ),
+)
+```
+
+#### 3. 4-Digit PIN, Masked
+
+```dart
+SmartFormField(
+  config: SmartOtpConfig(
+    label: 'Enter PIN',
+    length: 4,
+    obscureText: true,
+    obscuringCharacter: '*',
+    enableSmsAutofill: false, // PINs aren't SMS codes
+  ),
+)
+```
+
+#### 4. Zero-Touch Background SMS Interception
+
+If your app already reads incoming SMS itself (e.g. via the Android SMS Retriever API), just feed the code into a controller you provide — no special wiring needed on this package's side:
+
+```dart
+final _otpController = TextEditingController();
+
+SmartFormField(
+  config: SmartOtpConfig(
+    label: 'Verification Code',
+    controller: _otpController,
+    autoSubmit: true,
+  ),
+)
+
+// Elsewhere, once your app's SMS listener receives the code:
+_otpController.text = '482913'; // boxes update, autoSubmit fires automatically
+```
+
+#### 5. Custom Box Colors
+
+```dart
+SmartFormField(
+  config: SmartOtpConfig(
+    label: 'Verification Code',
+    enabledBorderColor: Colors.grey,
+    focusedBorderColor: Colors.deepPurple,
+    errorBorderColor: Colors.redAccent,
+  ),
+)
+```
 
 ---
 
@@ -405,6 +484,25 @@ final phone = _phoneKey.currentState?.value;
 | `controller` | `TextEditingController?` | External controller override (holds the national number) |
 | `focusNode` / `nextFocusNode` | `FocusNode?` | External focus control / focus traversal target |
 | `validators` | `List<SmartValidator>` | Custom validators — receive the raw national number, no dial code |
+
+## `SmartOtpConfig` Property Reference
+
+| Property | Type | Description |
+|---|---|---|
+| `label` | `String?` | Field label header shown above the boxes |
+| `helperText` | `String?` | Supporting text shown below the boxes |
+| `isRequired` | `bool` | Adds `*` asterisk and runs empty validation |
+| `length` | `int` | Number of boxes / required code length (default: 6) |
+| `obscureText` | `bool` | Mask entered digits like a PIN |
+| `obscuringCharacter` | `String` | Mask symbol used when `obscureText` is true (default: `'●'`) |
+| `enableSmsAutofill` | `bool` | Enable native SMS/platform autofill via `AutofillHints.oneTimeCode` |
+| `onCompleted` | `ValueChanged<String>?` | Fires once each time the code reaches full length |
+| `autoSubmit` | `bool` | Auto-dismiss keyboard and fire `onSubmitted` on completion |
+| `enabledBorderColor` | `Color?` | Box border color in normal state (field-level override) |
+| `focusedBorderColor` | `Color?` | Box border color for the currently active box |
+| `errorBorderColor` | `Color?` | Box border color when validation fails |
+| `controller` | `TextEditingController?` | External controller — supports zero-touch SMS interception by assignment |
+| `validators` | `List<SmartValidator>` | Custom validators — receive the full entered code as one string |
 
 ---
 

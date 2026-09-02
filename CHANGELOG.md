@@ -1,3 +1,24 @@
+## 1.3.0
+
+### Added
+
+**OTP / PIN Field (`SmartOtpConfig` / `SmartOtpFieldImpl`)**
+- Segmented box UI (default 6 boxes, configurable via `length`) backed by a single hidden `TextField` — no third-party dependency needed
+- Native SMS/platform autofill via `AutofillHints.oneTimeCode` (`enableSmsAutofill`, default on) — works out-of-the-box on iOS; Android UX varies by OEM autofill service but uses the same standard hint
+- **Zero-touch background SMS interception support**: because the field still accepts an external `TextEditingController`, an app that reads incoming SMS itself (e.g. via the Android SMS Retriever API) can simply assign `controller.text = code` — the boxes update and `autoSubmit` fires automatically, with no special wiring required on the package's side
+- `obscureText` + `obscuringCharacter` — mask entered digits like a PIN (e.g. `'*'` instead of showing the digit)
+- `autoSubmit` — optionally treat "code complete" the same as "user pressed submit," auto-dismissing the keyboard and firing `onSubmitted`
+- `onCompleted` — fires exactly once each time the code reaches full length (fires again if cleared and re-completed)
+- Custom OTP validation messages use the same `validators: [...]` list as every other field type — no OTP-specific one-off message property, for full API consistency with Text/Password/Phone
+- Per-field box color overrides (`enabledBorderColor`, `focusedBorderColor`, `errorBorderColor`) on top of the same field → app theme → package default resolution used everywhere else in the package
+- Custom animated cursor drawn natively inside the active box (not the OS's own text cursor, which is fully suppressed to avoid a stray blinking line floating between boxes)
+
+### Fixed (found during implementation, before any public testing)
+- Hardcoded input to digits-only (`TextInputType.number` + digit-only input formatter) — an alphanumeric OTP keyboard option was considered and dropped, since real-world OTP/PIN codes are numeric and offering the toggle only invited inconsistent formatting
+- Removed `hint`/`hintStyle` from `SmartOtpConfig` — a single placeholder string has no sensible place to render across multiple separate boxes
+- Removed the default global `InputDecorationTheme` border from wrapping the whole boxes row (the app's shared text-field border was being drawn around the entire OTP group in addition to each box's own border) — the hidden field now explicitly uses `InputBorder.none`
+- Fixed sequential backspacing: tapping anywhere in the boxes row previously could leave the hidden cursor positioned at the wrong index, silently breaking backspace. The hidden field's selection is now clamped to the end of the entered text on every interaction, so backspace always removes the last entered digit regardless of where the user taps
+
 ## 1.2.0
 
 ### Added

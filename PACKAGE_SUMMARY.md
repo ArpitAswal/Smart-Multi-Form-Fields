@@ -52,7 +52,7 @@ implementation. All implementation detail is package-internal.
 
 ---
 
-## Key Features (Phases 1–3 — Text, Password & Phone Fields)
+## Key Features (Phases 1–4 — Text, Password, Phone & OTP Fields)
 
 ### Text Field (`SmartTextConfig`)
 
@@ -122,6 +122,20 @@ implementation. All implementation detail is package-internal.
 | Spacing control | `flagsButtonPadding` / `flagsButtonMargin` |
 | Live re-validation | `validateMode` (`AutovalidateMode`) |
 | Unified error UI | Same single-source-of-truth error rendering as Text/Password — the underlying picker's own error text is fully suppressed |
+
+### OTP / PIN Field (`SmartOtpConfig`)
+
+| Feature | Details |
+|---|---|
+| Segmented boxes | Default 6, configurable via `length` — built entirely on Flutter's own `TextField`, no third-party dependency |
+| SMS/platform autofill | `AutofillHints.oneTimeCode` (`enableSmsAutofill`) — native iOS support, standard Android autofill hint |
+| Zero-touch interception ready | Since the field still accepts an external `controller`, an app doing its own SMS reading can assign `controller.text = code` and the boxes update automatically |
+| PIN-style masking | `obscureText` + `obscuringCharacter` |
+| Auto-submit | `autoSubmit` — treats code completion as submission, auto-dismisses keyboard |
+| Completion callback | `onCompleted` — fires once per completion |
+| Consistent validation | Custom messages via the same `validators: [...]` list used by every other field — no OTP-specific message property |
+| Box color overrides | `enabledBorderColor`, `focusedBorderColor`, `errorBorderColor` — same field → app theme → package default resolution as the rest of the package |
+| Custom active-box cursor | Native OS cursor suppressed; a custom animated cursor renders inside the currently focused box instead |
 
 ---
 
@@ -198,19 +212,18 @@ smart_multi_form_fields/
 
 ## Roadmap
 
-| Phase | Milestone | Status |
-|---|---|---|
-| 1 | Architecture + Text Field | ✅ Complete |
-| 2 | Password Field | ✅ Complete |
-| 3 | Phone Field | ✅ Complete |
-| 4 | OTP Field | ⏳ Next — not started |
-| 5 | Date / Time Picker | ⏳ Planned |
-| 6 | Searchable Dropdown | ⏳ Planned |
-| 7 | File / Image Picker | ⏳ Planned |
-| 8 | Theme polish | 🔲 Core already done in Phase 1 |
+| Phase | Milestone | Status                                                 |
+|---|---|--------------------------------------------------------|
+| 1 | Architecture + Text Field | ✅ Complete                                             |
+| 2 | Password Field | ✅ Complete                                             |
+| 3 | Phone Field | ✅ Complete                                             |
+| 4 | OTP Field | ✅ Complete                                              |
+| 5 | Date / Time Picker | ⏳ Next — not started                                              |
+| 6 | Searchable Dropdown | ⏳ Planned                                              |
+| 7 | File / Image Picker | ⏳ Planned                                              |
+| 8 | Theme polish | 🔲 Core already done in Phase 1                        |
 | 9 | Localization | 🔲 Not started — package strings still hardcoded English |
-| 10 | Form-level controller | 🔲 Not started |
-| 11 | pub.dev release | 🔲 Not started |
+| 10 | Form-level controller | 🔲 Not started                                         |
 
 ---
 
@@ -279,7 +292,28 @@ helperText: 'Enter a valid mobile number',
 // Value is always full E.164 format:
 final phone = _phoneKey.currentState?.value; // "+919876543210"
 
-// 4. Programmatic Validation on Submit
+// 4. OTP Field Example
+final _otpKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+key: _otpKey,
+config: SmartOtpConfig(
+label: 'Verification Code',
+isRequired: true,
+autoSubmit: true,
+onCompleted: (code) => print('User finished typing: $code'),
+onSubmitted: (code) => verifyOtp(code),
+),
+);
+
+// If your app intercepts the SMS itself (e.g. via SMS Retriever API),
+// just feed it into a controller you provided — the boxes update
+// automatically and autoSubmit (if enabled) fires:
+final _otpController = TextEditingController();
+// ... elsewhere, once your app reads the SMS:
+_otpController.text = '482913';
+
+// 5. Programmatic Validation on Submit
 void _onSubmit() {
   final nameError = _nameKey.currentState?.validate();
   final passwordError = _passwordKey.currentState?.validate();

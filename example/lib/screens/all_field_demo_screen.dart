@@ -6,6 +6,7 @@
 // Each demo screen tests specific features of that field type.
 
 import 'package:flutter/material.dart';
+import 'otp_demo_screen.dart';
 import 'password_demo_screen.dart';
 import 'phone_demo_screen.dart';
 import 'text_demo_screen.dart';
@@ -78,9 +79,9 @@ class AllFieldsDemoScreen extends StatelessWidget {
           _DemoCard(
             title: 'OTP Field',
             subtitle: 'One-time password input',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
+            status: '⏳ Complete',
+            statusColor: Colors.green,
+            onTap: () => _navigateTo(context, const OtpDemoScreen()),
           ),
           const SizedBox(height: 12),
           _DemoCard(
