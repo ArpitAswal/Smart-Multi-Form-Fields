@@ -2,7 +2,10 @@
 
 # Internal AI and development documentation files
 AGENTS.md
-APP_SUMMARY.md
+agent.md
+app_summary.md
+app_flow.md
+plan.md
 ARCHITECTURE.md
 PROGRESS.md
 PACKAGE_SUMMARY.md
@@ -31,3 +34,6 @@ sealed_config.md
 build/
 coverage/
 pubspec.lock
+
+# README screenshots are served by GitHub.
+/assets/

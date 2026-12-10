@@ -133,41 +133,15 @@ const String kPhoneNumberTooLongMessage = 'Phone number is too long';
 /// Template: {length} is replaced with actual OTP length.
 const String kOtpIncompleteMessage = 'OTP must be {length} digits';
 
-/// Default error message when date is before firstDate.
-const String kDateBeforeFirstDateMessage = 'Date must be on or after';
-
-/// Default error message when date is after lastDate.
-const String kDateAfterLastDateMessage = 'Date must be on or before';
-
-/// Default error message when dropdown has no options.
-const String kDropdownNoOptionsMessage = 'No options available';
-
-/// Default error message when selected dropdown value is invalid.
-const String kDropdownInvalidSelectionMessage =
-    'Selected option is not available';
-
-/// Default error message for unsupported file type.
-const String kFileTypeNotAllowedMessage = 'File type is not allowed';
-
-/// Default error message template when file is too large.
-/// Template: {size} is replaced with max allowed size (e.g., "10 MB").
-const String kFileTooLargeMessage = 'File size must be {size} or less';
-
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER TEXT & HINTS
 // ─────────────────────────────────────────────────────────────────────────────
-
-/// Default hint text shown in dropdown search field.
-const String kDropdownSearchHint = 'Search';
 
 /// Semantic label for password visibility toggle.
 const String kPasswordShowLabel = 'Show password';
 
 /// Semantic label for password hide toggle.
 const String kPasswordHideLabel = 'Hide password';
-
-/// Semantic label for file picker button.
-const String kFilePickerLabel = 'Attach file';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // COUNTRY & PHONE CONSTANTS (Phase 3)
@@ -181,36 +155,8 @@ const String kDefaultPhoneCountryCode = 'IN';
 const String kCountryPickerLabel = 'Select country code';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// FILE PICKER CONSTANTS (Phase 7)
+// THEME CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
-
-/// Default max file size in bytes (10 MB = 10 * 1024 * 1024).
-const int kDefaultMaxFileSizeBytes = 10 * 1024 * 1024;
-
-/// Default allowed image extensions for image picker mode.
-const List<String> kDefaultImageExtensions = [
-  'jpg',
-  'jpeg',
-  'png',
-  'webp',
-  'gif',
-];
-
-/// Default allowed PDF extensions for PDF picker mode.
-const List<String> kDefaultPdfExtensions = ['pdf'];
-
-/// Default allowed document extensions.
-const List<String> kDefaultDocumentExtensions = ['pdf', 'doc', 'docx', 'txt'];
-
-/// Height factor for dropdown bottom sheet (70% of screen height).
-const double kDropdownSheetHeightFactor = 0.7;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// THEME & KEY CONSTANTS
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// Key for finding dropdown sheet in tests and diagnostics.
-const Key kSmartDropdownSheetKey = ValueKey('smart_dropdown_sheet');
 
 /// Lookup key for SmartFormTheme in Flutter's Theme system.
 /// Never change this — it's used by `Theme.of(context).extension<SmartFormTheme>()`.

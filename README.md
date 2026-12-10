@@ -6,15 +6,12 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 
 ## Implementation Status
 
-| Type | Config | Status |
-|---|---|---|
-| Text | `SmartTextConfig` | ✅ Complete |
-| Password | `SmartPasswordConfig` | ✅ Complete |
-| Phone | `SmartPhoneConfig` | ✅ Complete |
-| OTP | `SmartOtpConfig` | ✅ Complete |
-| Date | `SmartDateConfig` | ⏳ Stub |
-| Dropdown | `SmartDropdownConfig` | ⏳ Stub |
-| File | `SmartFileConfig` | ⏳ Stub |
+| Type | Config | Introduced | Status |
+|---|---|---|---|
+| Text | `SmartTextConfig` | 1.0.0 | Complete |
+| Password | `SmartPasswordConfig` | 1.1.0 | Complete |
+| Phone | `SmartPhoneConfig` | 1.2.0 | Complete |
+| OTP / PIN | `SmartOtpConfig` | 1.3.0 | Improved in 1.4.0 |
 
 ---
 
@@ -32,7 +29,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 - ☎️ **Phone Field with Real Validation**: Country-code picker with flags, `libphonenumber`-derived per-country format validation, and E.164-formatted output — no manual dial-code string manipulation needed.
 - ⏱ **Debounced & Async Search**: `SmartTextConfig.search()` with race-condition-safe async execution.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
-- 🔢 **OTP / PIN Field**: Segmented box UI, native SMS autofill, zero-touch controller-based interception support, optional PIN-style masking, auto-submit on completion — zero external dependencies.
+- 🔢 **OTP / PIN Field**: Numeric codes with paste, platform autofill suggestions, a masked PIN preset, adaptive layout, and validated auto-submit. The OTP field adds no dependencies.
 
 ---
 
@@ -40,7 +37,7 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 
 ```yaml
 dependencies:
-  smart_multi_form_fields: ^1.3.0
+  smart_multi_form_fields: ^1.4.0
 ```
 
 ---
@@ -59,7 +56,7 @@ import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
 | Basic Text & Email Validation | Bio Multiline & Character Counter |
 |:---:|:---:|
-| ![Text Field Demo 1](assets/basic_text_email_validation.png) | ![Text Field Demo 2](assets/text_multiline_character_counter.png) |
+| ![Text Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_text_email_validation.png) | ![Text Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/text_multiline_character_counter.png) |
 
 #### 1. Basic Text Input & Validation
 
@@ -186,9 +183,20 @@ void onSubmit() {
 
 | Strength Meter & Custom Policy | Custom Validators & Live Values Card |
 |:---:|:---:|
-| ![Password Field Demo 1](assets/strength_meter.png) | ![Password Field Demo 2](assets/custom_password_validators.png) |
+| ![Password Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/strength_meter.png) | ![Password Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_password_validators.png) |
 
 #### 1. Password with Strength Meter
+
+The default scorer requires `minPasswordLength` first, then counts lowercase,
+uppercase, digits, and the recognized special characters
+`!@#$%^&*(),.?":{}|<>`. It reports one category as Weak, two as Fair,
+three as Strong, and four as Very Strong. The four levels fill one through
+four segments respectively. An empty field shows no filled segments.
+
+For example, `abcdefgh` is Weak, `abcdefgh1` is Fair, `Abcdefgh1`
+is Strong, and `Abcdefgh1!` is Very Strong. This is a character-category
+indicator and does not detect common or predictable passwords. Use
+`customStrengthScorer` for a policy or a more detailed strength estimator.
 
 ```dart
 SmartFormField(
@@ -286,7 +294,7 @@ SmartFormField(
 
 | Phone Field Implementation | Validation & Selection |
 |:---:|:---:|
-| ![Phone Field Demo 1](assets/phone_field.png) | ![Phone Field Demo 2](assets/custom_flag_phone.png) |
+| ![Phone Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/phone_field.png) | ![Phone Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_flag_phone.png) |
 
 #### 1. Basic Phone Field
 
@@ -334,11 +342,17 @@ final phone = _phoneKey.currentState?.value;
 
 ### Section 4: OTP / PIN Input (`SmartOtpConfig`)
 
-SmartOtpField Previews
+![Six-digit OTP field](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_otp_code.png)
 
-| Basic 6-Digit OTP | Auto-Submit & Autofill |
-|---|---|
-| ![OTP Demo 1](assets/basic_otp_code.png) | ![OTP Demo 2](assets/autofill_code.png) |
+Open **All Demos → OTP Field** in the [example app](example/lib/screens/otp_demo_screen.dart)
+to try manual verification, a rejected code and retry, simulated autofill, a
+masked PIN, custom validation and colors, and the narrow layout.
+
+The field accepts digits `0–9` and keeps the code as a string, including any
+leading zeroes. Paste accepts an exact or partial numeric value within the
+configured length. A paste that would insert invalid characters or exceed the
+length is rejected in full. The editor uses a single input area when there is
+insufficient room for readable boxes.
 
 #### 1. Basic 6-Digit OTP
 
@@ -348,9 +362,15 @@ SmartFormField(
     label: 'Verification Code',
     helperText: 'Sent to your phone via SMS',
     isRequired: true,
+    onSubmitted: verifyOtp,
   ),
 )
 ```
+
+The keyboard action validates before it calls `onSubmitted`. For a separate
+Verify button, use a `GlobalKey<SmartBaseShellState>` to call `validate()`
+and read `value`. The app can show a rejected code with `setError()` and
+prepare for a new attempt with `reset()`.
 
 #### 2. Auto-Submit on Completion
 
@@ -364,23 +384,29 @@ SmartFormField(
 )
 ```
 
+For a completed input, `onChanged` reports the edit and `onCompleted` reports
+that the code has the expected shape. With `autoSubmit: true`, `onSubmitted`
+then runs once per accepted edit after required, digit, length, and custom
+validation. The app still verifies the code and decides when to resend it.
+
 #### 3. 4-Digit PIN, Masked
 
 ```dart
 SmartFormField(
-  config: SmartOtpConfig(
+  config: SmartOtpConfig.pin(
     label: 'Enter PIN',
-    length: 4,
-    obscureText: true,
+    isRequired: true,
     obscuringCharacter: '*',
-    enableSmsAutofill: false, // PINs aren't SMS codes
+    onSubmitted: verifyPin,
   ),
 )
 ```
 
-#### 4. Zero-Touch Background SMS Interception
+#### 4. Native autofill and caller-supplied codes
 
-If your app already reads incoming SMS itself (e.g. via the Android SMS Retriever API), just feed the code into a controller you provide — no special wiring needed on this package's side:
+The OTP field uses Flutter's `AutofillHints.oneTimeCode` by default. The
+device's autofill service decides whether to suggest a code. If your app
+receives a code from another source, assign it to a caller-owned controller:
 
 ```dart
 final _otpController = TextEditingController();
@@ -390,12 +416,19 @@ SmartFormField(
     label: 'Verification Code',
     controller: _otpController,
     autoSubmit: true,
+    onSubmitted: verifyOtp,
   ),
 )
 
 // Elsewhere, once your app's SMS listener receives the code:
-_otpController.text = '482913'; // boxes update, autoSubmit fires automatically
+_otpController.text = '012345';
 ```
+
+Controller writes bypass Flutter's input formatters. The field checks digits
+and exact length before completing or submitting, and `validate()` can report
+invalid controller data. Invalid values remain visible in the boxes, and extra
+characters can be inspected by scrolling horizontally. An initially populated controller displays its value
+without submitting. Dispose of the controller when your screen is disposed.
 
 #### 5. Custom Box Colors
 
@@ -494,17 +527,39 @@ SmartFormField(
 | `isRequired` | `bool` | Adds `*` asterisk and runs empty validation |
 | `length` | `int` | Number of boxes / required code length (default: 6) |
 | `obscureText` | `bool` | Mask entered digits like a PIN |
-| `obscuringCharacter` | `String` | Mask symbol used when `obscureText` is true (default: `'●'`) |
-| `enableSmsAutofill` | `bool` | Enable native SMS/platform autofill via `AutofillHints.oneTimeCode` |
-| `onCompleted` | `ValueChanged<String>?` | Fires once each time the code reaches full length |
-| `autoSubmit` | `bool` | Auto-dismiss keyboard and fire `onSubmitted` on completion |
+| `obscuringCharacter` | `String` | Single UTF-16 code unit used for masking (default: `'●'`) |
+| `enableSmsAutofill` | `bool` | Requests platform code suggestions. Enabled for OTP and off in `SmartOtpConfig.pin()`. |
+| `onChanged` | `ValueChanged<String>?` | Reports text edits, including writes to the supplied controller. |
+| `onCompleted` | `ValueChanged<String>?` | Reports a changed value with exactly the configured number of digits. |
+| `onSubmitted` | `ValueChanged<String>?` | Receives a code after local validation on the keyboard action or auto-submit. |
+| `autoSubmit` | `bool` | Submits automatically when a new complete code passes local validation (default: false). |
+| `focusNode` / `nextFocusNode` | `FocusNode?` | Caller-owned focus controls. Successful submission moves focus to the next node if provided. |
 | `enabledBorderColor` | `Color?` | Box border color in normal state (field-level override) |
 | `focusedBorderColor` | `Color?` | Box border color for the currently active box |
 | `errorBorderColor` | `Color?` | Box border color when validation fails |
-| `controller` | `TextEditingController?` | External controller — supports zero-touch SMS interception by assignment |
+| `controller` | `TextEditingController?` | Caller-owned text controller for reading, filling, or clearing a code. |
 | `validators` | `List<SmartValidator>` | Custom validators — receive the full entered code as one string |
 
 ---
+
+## Develop and run the example
+
+Use a Flutter SDK with Dart 3.10 or later. No environment variables or backend
+credentials are needed for the example.
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -t example/lib/main.dart
+```
+
+The public entry point lives in `lib/smart_multi_form_fields.dart`, the field
+configs and renderers are under `lib/src/`, and dedicated demos live under
+`example/lib/screens/`. To build the example for Android, run
+`flutter build apk -t example/lib/main.dart` from the repository root. For a package release, run
+`dart pub publish --dry-run` from the repository root before publishing.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [agent.md](agent.md) for conventions.
 
 ## 🤝 Community, Feedback & Contributing
 

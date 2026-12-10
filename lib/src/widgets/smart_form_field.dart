@@ -18,9 +18,6 @@ import 'fields/smart_text_field_impl.dart';
 import 'fields/smart_password_field_impl.dart';
 import 'fields/smart_phone_field_impl.dart';
 import 'fields/smart_otp_field_impl.dart';
-import 'fields/smart_date_field_impl.dart';
-import 'fields/smart_dropdown_field_impl.dart';
-import 'fields/smart_file_field_impl.dart';
 
 import '../config/smart_field_config.dart';
 
@@ -46,9 +43,6 @@ import '../config/smart_field_config.dart';
 ///     ├→ SmartPasswordConfig   → SmartPasswordFieldImpl
 ///     ├→ SmartPhoneConfig      → SmartPhoneFieldImpl
 ///     ├→ SmartOtpConfig        → SmartOtpFieldImpl
-///     ├→ SmartDateConfig       → SmartDateFieldImpl
-///     ├→ SmartDropdownConfig   → SmartDropdownFieldImpl
-///     └→ SmartFileConfig       → SmartFileFieldImpl
 /// ```
 ///
 /// EXAMPLE USAGE:
@@ -78,7 +72,7 @@ import '../config/smart_field_config.dart';
 ///   config: SmartPhoneConfig(
 ///     label: 'Phone',
 ///     isRequired: true,
-///     initialCountryCode: 'US',
+///     defaultCountryCode: 'US',
 ///   ),
 /// )
 /// ```
@@ -118,9 +112,6 @@ class SmartFormField extends StatelessWidget {
   /// - SmartPasswordConfig for password (Phase 2)
   /// - SmartPhoneConfig for phone (Phase 3)
   /// - SmartOtpConfig for OTP (Phase 4)
-  /// - SmartDateConfig for date picker (Phase 5)
-  /// - SmartDropdownConfig for dropdown (Phase 6)
-  /// - SmartFileConfig for file picker (Phase 7)
   final SmartFieldConfig config;
 
   /// The key that is forwarded to the concrete implementation widget.
@@ -135,32 +126,20 @@ class SmartFormField extends StatelessWidget {
       // PHASE 1 - Implemented
       final SmartTextConfig c => SmartTextFieldImpl(key: _innerKey, config: c),
 
-      // PHASE 2 - Stub
+      // PHASE 2 - Implemented
       final SmartPasswordConfig c => SmartPasswordFieldImpl(
         key: _innerKey,
         config: c,
       ),
 
-      // PHASE 3 - Stub
+      // PHASE 3 - Implemented
       final SmartPhoneConfig c => SmartPhoneFieldImpl(
         key: _innerKey,
         config: c,
       ),
 
-      // PHASE 4 - Stub
+      // PHASE 4 - Implemented
       final SmartOtpConfig c => SmartOtpFieldImpl(key: _innerKey, config: c),
-
-      // PHASE 5 - Stub
-      final SmartDateConfig c => SmartDateFieldImpl(key: _innerKey, config: c),
-
-      // PHASE 6 - Stub
-      final SmartDropdownConfig c => SmartDropdownFieldImpl(
-        key: _innerKey,
-        config: c,
-      ),
-
-      // PHASE 7 - Stub
-      final SmartFileConfig c => SmartFileFieldImpl(key: _innerKey, config: c),
     };
   }
 }

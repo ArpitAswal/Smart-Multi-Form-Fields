@@ -4,7 +4,7 @@
 
 `smart_multi_form_fields` is a production-grade Flutter package that provides a **single,
 reusable form field widget** capable of rendering any common input type — text,
-password, phone, OTP, date, dropdown, or file — through a clean, type-safe API.
+password, phone, or OTP — through a clean, type-safe API.
 
 Developers use **one widget** (`SmartFormField`) and supply a **typed configuration
 object** to specify the desired behaviour. The package routes internally to the
@@ -100,6 +100,7 @@ implementation. All implementation detail is package-internal.
 | Custom toggle icon | Developer-supplied widget builder (`toggleIconBuilder`) |
 | Obscuring character | Select custom mask symbol (`obscuringCharacter: '*'`) |
 | Strength meter | Animated 4-segment color-coded strength bar (`SmartStrengthMeter`) |
+| Default scoring | After the minimum length, one through four character categories map to Weak, Fair, Strong, and Very Strong. Common passwords are not detected. |
 | Min length baseline | Passwords shorter than `minPasswordLength` remain `Weak` until threshold met |
 | Complexity rules | Opt-in boolean flags (`requireUppercase`, `requireLowercase`, `requireDigit`, `requireSpecialChar`) |
 | Confirm password match | Real-time exact string match validation via `confirmPasswordController` |
@@ -127,13 +128,13 @@ implementation. All implementation detail is package-internal.
 
 | Feature | Details |
 |---|---|
-| Segmented boxes | Default 6, configurable via `length` — built entirely on Flutter's own `TextField`, no third-party dependency |
-| SMS/platform autofill | `AutofillHints.oneTimeCode` (`enableSmsAutofill`) — native iOS support, standard Android autofill hint |
-| Zero-touch interception ready | Since the field still accepts an external `controller`, an app doing its own SMS reading can assign `controller.text = code` and the boxes update automatically |
-| PIN-style masking | `obscureText` + `obscuringCharacter` |
-| Auto-submit | `autoSubmit` — treats code completion as submission, auto-dismisses keyboard |
-| Completion callback | `onCompleted` — fires once per completion |
-| Consistent validation | Custom messages via the same `validators: [...]` list used by every other field — no OTP-specific message property |
+| Adaptive editor | Six boxes by default, with a regular text input when cells would be too small |
+| Platform autofill | `AutofillHints.oneTimeCode` requests suggestions from the platform |
+| Paste and controller input | Numeric strings preserve leading zeroes. Invalid or overlong paste is rejected in full. Apps can assign a code to their own controller. |
+| PIN preset | `SmartOtpConfig.pin()` defaults to four masked digits with SMS autofill off |
+| Validated submission | Keyboard and optional automatic submission share required, numeric, length, and custom checks |
+| Completion callback | `onCompleted` reports a new complete code, including a replacement of a previous full code |
+| App verification | The app decides whether a submitted code is valid and may show a rejection with `setError()` |
 | Box color overrides | `enabledBorderColor`, `focusedBorderColor`, `errorBorderColor` — same field → app theme → package default resolution as the rest of the package |
 | Custom active-box cursor | Native OS cursor suppressed; a custom animated cursor renders inside the currently focused box instead |
 
@@ -165,9 +166,6 @@ smart_multi_form_fields/
 │       │   ├── smart_password_config.dart
 │       │   ├── smart_phone_config.dart
 │       │   ├── smart_otp_config.dart
-│       │   ├── smart_date_config.dart
-│       │   ├── smart_dropdown_config.dart
-│       │   └── smart_file_config.dart
 │       │
 │       ├── widgets/
 │       │   ├── smart_form_field.dart          (the dispatcher)
@@ -179,9 +177,6 @@ smart_multi_form_fields/
 │       │       ├── smart_password_field_impl.dart
 │       │       ├── smart_phone_field_impl.dart
 │       │       ├── smart_otp_field_impl.dart
-│       │       ├── smart_date_field_impl.dart
-│       │       ├── smart_dropdown_field_impl.dart
-│       │       └── smart_file_field_impl.dart
 │       │
 │       └── formatters/                        (TextInputFormatters)
 │           ├── capitalize_formatter.dart
@@ -196,9 +191,6 @@ smart_multi_form_fields/
 │           ├── password_demo_screen.dart
 │           ├── phone_demo_screen.dart
 │           ├── otp_demo_screen.dart
-│           ├── date_demo_screen.dart
-│           ├── dropdown_demo_screen.dart
-│           └── file_demo_screen.dart
 │
 ├── PROGRESS.md                      (tracking document)
 ├── ARCHITECTURE.md                  (design principles & rules)
@@ -301,7 +293,6 @@ config: SmartOtpConfig(
 label: 'Verification Code',
 isRequired: true,
 autoSubmit: true,
-onCompleted: (code) => print('User finished typing: $code'),
 onSubmitted: (code) => verifyOtp(code),
 ),
 );
@@ -311,7 +302,7 @@ onSubmitted: (code) => verifyOtp(code),
 // automatically and autoSubmit (if enabled) fires:
 final _otpController = TextEditingController();
 // ... elsewhere, once your app reads the SMS:
-_otpController.text = '482913';
+_otpController.text = '012345';
 
 // 5. Programmatic Validation on Submit
 void _onSubmit() {
@@ -330,9 +321,10 @@ void _onSubmit() {
 ## Testing the Example App
 
 ```bash
-cd example
 flutter pub get
-flutter run
+flutter run -t example/lib/main.dart
 ```
 
-Navigate to **Text Field Demo** or **Password Field Demo** from the home screen to test all Phase 1 & 2 features interactively.
+Open **All Demos** from the home screen. The OTP Field demo covers typing,
+paste, manual verification, controller-driven auto-submit, retry, PIN masking,
+focus traversal, and the narrow layout.

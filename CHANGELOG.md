@@ -1,3 +1,17 @@
+## 1.4.0
+
+- Added per-config release history and fixed the public README screenshot links.
+- Removed scaffolding for fields without a released config. Existing `SmartFieldType` values remain available for compatibility.
+
+- Kept invalid controller-supplied OTP values in the segmented layout, with scrollable extra cells. Simplified the demo to show a simulated SMS autofill and verification flow.
+
+- Changed password strength scoring to count character categories after the minimum length is met. Weak, Fair, Strong, and Very Strong now fill one, two, three, and four segments. Empty fields have no filled segments. This changes the default rating and `PasswordStrength.filledSegments` values for Weak and Fair.
+
+- Added `SmartOtpConfig.pin()` with four masked digits and SMS autofill off by default.
+- Unified OTP keyboard and automatic submission behind validation. Controller assignments must pass digit and length checks, selection changes leave callbacks alone, and replacing a full code can trigger a new completion.
+- Reject invalid or overlong paste as one edit. Use one accessible editor and fall back to a standard text input when boxes would be too small.
+- Expanded the OTP demo with manual verification, rejection and retry, simulated autofill, PIN masking, focus traversal, and narrow layouts.
+
 ## 1.3.0
 
 ### Added
@@ -40,6 +54,8 @@
 ### Known Limitations
 
 - `defaultCountryCode` requires the developer to know their target market ahead of time; there is no automatic detection based on SIM/carrier or GPS (see the field's own doc comment for the reasoning)
+
+## 1.1.0
 
 ### Added
 

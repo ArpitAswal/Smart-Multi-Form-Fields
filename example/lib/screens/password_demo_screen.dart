@@ -72,6 +72,11 @@ class _PasswordDemoScreenState extends State<PasswordDemoScreen> {
             // ── A. Basic password ───────────────────────────────────────────
             _sectionHeader('A. Basic — required, default strength meter'),
             const SizedBox(height: 8),
+            const Text(
+              'Try abcdefgh, abcdefgh1, Abcdefgh1, then Abcdefgh1! '
+              'to see all four levels.',
+            ),
+            const SizedBox(height: 8),
             SmartFormField(
               key: _basicKey,
               config: SmartPasswordConfig(

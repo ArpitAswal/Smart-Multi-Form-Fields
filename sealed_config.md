@@ -12,18 +12,9 @@ SmartFieldConfig (sealed — cannot be extended externally)
 │                            allowedCountries, showCountryFlag, showDialCode,
 │                            controller, focusNode, onCountryChanged
 │
-├── SmartOtpConfig         → length, isObscure, obscureCharacter, autoFocus,
-│                            onCompleted, onChanged, keyboardType
-│                            (NO label/hint — OTP fields look different)
+└── SmartOtpConfig         → label, helperText, length, obscureText,
+│                            obscuringCharacter, autofocus, enableSmsAutofill,
+│                            onChanged, onCompleted, onSubmitted, autoSubmit,
+│                            controller, focusNode, nextFocusNode, border colors
+│                            SmartOtpConfig.pin() defaults to 4 masked digits
 │
-├── SmartDateConfig        → label, hint, isRequired, mode (date/range/time),
-│                            firstDate, lastDate, initialDate, dateFormat,
-│                            validator, onChanged
-│
-├── SmartDropdownConfig    → label, hint, isRequired, options, isSearchable,
-│                            searchHint, noResultsText, onChanged, validator,
-│                            itemBuilder (optional custom tile)
-│
-└── SmartFileConfig        → label, hint, isRequired, mode (image/pdf/custom),
-allowedExtensions, maxSizeBytes, allowMultiple,
-onPicked, onRemove, validator, showPreview

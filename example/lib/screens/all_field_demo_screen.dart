@@ -16,9 +16,6 @@ import 'text_demo_screen.dart';
 /// Provides a grid/list of buttons, each navigating to a dedicated demo
 /// for that field type.
 ///
-/// In the final package:
-/// - Text field demo: FULLY IMPLEMENTED (Phase 1)
-/// - Other field demos: STUBS (will be filled in Phases 2-7)
 class AllFieldsDemoScreen extends StatelessWidget {
   const AllFieldsDemoScreen({super.key});
 
@@ -79,33 +76,9 @@ class AllFieldsDemoScreen extends StatelessWidget {
           _DemoCard(
             title: 'OTP Field',
             subtitle: 'One-time password input',
-            status: '⏳ Complete',
+            status: '✅ Complete',
             statusColor: Colors.green,
             onTap: () => _navigateTo(context, const OtpDemoScreen()),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Date Field',
-            subtitle: 'Date picker with multiple modes',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'Dropdown Field',
-            subtitle: 'Searchable option picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
-          ),
-          const SizedBox(height: 12),
-          _DemoCard(
-            title: 'File Field',
-            subtitle: 'File and image picker',
-            status: '⏳ Coming Soon',
-            statusColor: Colors.orange,
-            onTap: () => (),
           ),
           const SizedBox(height: 32),
         ],

@@ -76,6 +76,7 @@ class _SmartPasswordFieldImplState
   ///
   /// Starts as [PasswordStrength.weak] (empty field).
   PasswordStrength _strength = PasswordStrength.weak;
+  bool _isEmpty = true;
 
   /// Typed accessor — avoids repetitive casting throughout the build method.
   SmartPasswordConfig get _cfg => widget.config as SmartPasswordConfig;
@@ -87,6 +88,7 @@ class _SmartPasswordFieldImplState
     super.initState();
     // Score any pre-filled value (edge case: controller given with initial text).
     _strength = _calculateStrength(fieldController.text);
+    _isEmpty = fieldController.text.isEmpty;
   }
 
   /// Calculates password strength using customStrengthScorer if provided,
@@ -157,7 +159,7 @@ class _SmartPasswordFieldImplState
           if (_cfg.strengthMeterBuilder != null)
             _cfg.strengthMeterBuilder!(context, _strength)
           else
-            SmartStrengthMeter(strength: _strength),
+            SmartStrengthMeter(strength: _strength, isEmpty: _isEmpty),
         ],
       ],
     );
@@ -281,9 +283,10 @@ class _SmartPasswordFieldImplState
   /// Updates the strength meter score and fires the config callback.
   void _onChanged(String value) {
     final newStrength = _calculateStrength(value);
-    if (newStrength != _strength) {
+    if (newStrength != _strength || value.isEmpty != _isEmpty) {
       setState(() {
         _strength = newStrength;
+        _isEmpty = value.isEmpty;
       });
     }
     if (_cfg.validateMode == AutovalidateMode.always ||
@@ -396,6 +399,7 @@ class _SmartPasswordFieldImplState
     setState(() {
       _isObscured = true;
       _strength = PasswordStrength.weak;
+      _isEmpty = true;
     });
   }
 }

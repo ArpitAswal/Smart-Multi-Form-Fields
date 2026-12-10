@@ -94,9 +94,6 @@ SmartFieldConfig (sealed base)
 ├── SmartPasswordConfig
 ├── SmartPhoneConfig
 ├── SmartOtpConfig
-├── SmartDateConfig
-├── SmartDropdownConfig
-└── SmartFileConfig
 ```
 
 Each config class is `final` (cannot be subclassed further) and contains ONLY properties relevant to that field type.
@@ -215,6 +212,29 @@ SmartPhoneFieldImpl extends SmartBaseShell
 - ✅ Validation flow shared
 - ✅ New field types only implement input widget
 
+### OTP and PIN input
+
+`SmartOtpConfig` and `SmartOtpConfig.pin()` route to the same renderer. A
+single Flutter `TextField` owns editing, paste, platform autofill, and input
+semantics. The segmented cells are decorative. Narrow constraints or large
+text switch the same editor to a visible single input. Masked PINs use the
+editor's obscured mode as well as masked cells. The field follows the shared
+theme precedence for border colors and respects reduced-motion settings.
+
+The shell owns required validation and the custom validator chain. The OTP
+renderer checks numeric format and exact length between those steps. Flutter
+formatters reject invalid or oversized edits as a whole. Validation also
+checks caller-supplied controller data, since programmatic assignments bypass
+formatters. Invalid controller values remain visible in the segmented layout,
+with extra cells scrollable. Values are strings so leading zeroes survive.
+
+Changes to the controller's text drive completion and auto-submit. Selection
+and composition changes do not count as edits. Callbacks can clear or replace
+the value before automatic submission. The keyboard action uses the same
+validation and focus rules as auto-submit. An opt-in shell lifecycle path lets
+the OTP field rebind a replacement controller or focus node while keeping
+caller-owned objects alive.
+
 ---
 
 ## Folder Structure
@@ -243,9 +263,6 @@ smart_form_field/
 │       │   ├── smart_password_config.dart
 │       │   ├── smart_phone_config.dart
 │       │   ├── smart_otp_config.dart
-│       │   ├── smart_date_config.dart
-│       │   ├── smart_dropdown_config.dart
-│       │   └── smart_file_config.dart
 │       │
 │       ├── widgets/
 │       │   ├── smart_form_field.dart          (the dispatcher)
@@ -256,9 +273,6 @@ smart_form_field/
 │       │       ├── smart_password_field_impl.dart
 │       │       ├── smart_phone_field_impl.dart
 │       │       ├── smart_otp_field_impl.dart
-│       │       ├── smart_date_field_impl.dart
-│       │       ├── smart_dropdown_field_impl.dart
-│       │       └── smart_file_field_impl.dart
 │       │
 │       └── formatters/                        (TextInputFormatters)
 │           ├── capitalize_formatter.dart
@@ -273,9 +287,6 @@ smart_form_field/
 │           ├── password_demo_screen.dart
 │           ├── phone_demo_screen.dart
 │           ├── otp_demo_screen.dart
-│           ├── date_demo_screen.dart
-│           ├── dropdown_demo_screen.dart
-│           └── file_demo_screen.dart
 │
 ├── PROGRESS.md                      (tracking document)
 ├── ARCHITECTURE.md                  (this file)
@@ -289,19 +300,28 @@ smart_form_field/
 
 | Folder | Purpose |
 |---|---|
-| `core/enums/` | SmartFieldType enum (all 7 types) |
+| `core/enums/` | SmartFieldType enum (4 implemented types) |
 | `core/constants/` | All magic values (k-prefix convention) |
 | `core/extensions/` | String validation helpers |
 | `core/utils/` | Shared validators (SmartValidators) |
-| `config/` | Sealed config hierarchy (7 classes) |
+| `config/` | Sealed config hierarchy (4 classes) |
 | `widgets/` | Dispatcher + base + implementations |
 | `widgets/base/` | SmartBaseShell (template method base) |
-| `widgets/fields/` | 7 field implementations |
+| `widgets/fields/` | 4 field implementations |
 | `formatters/` | TextInputFormatter subclasses |
 
 ---
 
 ## Validation Flow
+
+### Password strength
+
+The default strength scorer first checks `minPasswordLength`, then counts
+lowercase letters, uppercase letters, digits, and recognized special characters.
+One through four categories map to Weak through Very Strong and one through
+four filled segments. The empty input has no filled segments. This heuristic
+does not detect common passwords and does not replace validation or a
+consumer-supplied strength estimator.
 
 ### Built-In Validation
 

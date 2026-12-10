@@ -98,6 +98,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
   final _phoneKey = GlobalKey<SmartBaseShellState>();
   final _passwordKey = GlobalKey<SmartBaseShellState>();
   final _confirmKey = GlobalKey<SmartBaseShellState>();
+  final _otpKey = GlobalKey<SmartBaseShellState>();
 
   final _passwordController = TextEditingController();
 
@@ -115,18 +116,21 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
     final phoneError = _phoneKey.currentState?.validate();
     final passwordError = _passwordKey.currentState?.validate();
     final confirmError = _confirmKey.currentState?.validate();
+    final otpError = _otpKey.currentState?.validate();
 
     if (nameError == null &&
         emailError == null &&
         phoneError == null &&
         passwordError == null &&
-        confirmError == null) {
+        confirmError == null &&
+        otpError == null) {
       setState(() {
         _submittedData =
             'Name: ${_nameKey.currentState?.value}\n'
             'Email: ${_emailKey.currentState?.value}\n'
             'Phone: ${_phoneKey.currentState?.value}\n'
-            'Password: ${_passwordKey.currentState?.value}';
+            'Password: ${_passwordKey.currentState?.value}\n'
+            'OTP: Format accepted';
       });
     }
   }
@@ -192,7 +196,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
             ),
             const SizedBox(height: 16),
 
-            // ── 3. Password Input with Strength Meter ───────────────────────
+            // ── 4. Password Input with Strength Meter ───────────────────────
             SmartFormField(
               key: _passwordKey,
               config: SmartPasswordConfig(
@@ -201,12 +205,13 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
                 isRequired: true,
                 minPasswordLength: 8,
                 showStrengthMeter: true,
+                helperText: 'Try abcdefgh1, then add uppercase and a symbol',
                 controller: _passwordController,
               ),
             ),
             const SizedBox(height: 16),
 
-            // ── 4. Confirm Password Match Input ──────────────────────────────
+            // ── 5. Confirm Password Match Input ──────────────────────────────
             SmartFormField(
               key: _confirmKey,
               config: SmartPasswordConfig(
@@ -218,6 +223,22 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
                 confirmMismatchMessage: 'Passwords do not match',
               ),
             ),
+
+            const SizedBox(height: 16),
+
+            // ── 6. OTP Code Input ──────────────────────────────
+            SmartFormField(
+              key: _otpKey,
+              config: SmartOtpConfig(
+                label: 'OTP CODE',
+                helperText: 'Enter the 6-digit code',
+                isRequired: true,
+                autoSubmit: true,
+                obscureText: true,
+                obscuringCharacter: '#',
+              ),
+            ),
+
             const SizedBox(height: 24),
 
             ElevatedButton(

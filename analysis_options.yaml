@@ -3,20 +3,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - 'lib/src/config/smart_phone_config.dart'
-    - 'lib/src/config/smart_otp_config.dart'
-    - 'lib/src/config/smart_date_config.dart'
-    - 'lib/src/config/smart_dropdown_config.dart'
-    - 'lib/src/config/smart_file_config.dart'
     - 'lib/src/widgets/fields/smart_phone_field_impl.dart'
-    - 'lib/src/widgets/fields/smart_otp_field_impl.dart'
-    - 'lib/src/widgets/fields/smart_date_field_impl.dart'
-    - 'lib/src/widgets/fields/smart_dropdown_field_impl.dart'
-    - 'lib/src/widgets/fields/smart_file_field_impl.dart'
     - 'example/lib/screens/phone_demo_screen.dart'
-    - 'example/lib/screens/otp_demo_screen.dart'
-    - 'example/lib/screens/date_demo_screen.dart'
-    - 'example/lib/screens/dropdown_demo_screen.dart'
-    - 'example/lib/screens/file_demo_screen.dart'
   # Treat missing returns and missing required parameters as errors, not hints.
   errors:
     missing_required_param: error

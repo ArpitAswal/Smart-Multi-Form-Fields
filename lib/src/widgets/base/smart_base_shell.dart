@@ -32,10 +32,7 @@ import '../../core/constants/smart_constants.dart';
 /// ├── SmartTextFieldImpl
 /// ├── SmartPasswordFieldImpl
 /// ├── SmartPhoneFieldImpl
-/// ├── SmartOtpFieldImpl
-/// ├── SmartDateFieldImpl
-/// ├── SmartDropdownFieldImpl
-/// └── SmartFileFieldImpl
+/// └── SmartOtpFieldImpl
 /// ```
 ///
 /// DO NOT instantiate SmartBaseShell directly.
@@ -58,33 +55,33 @@ abstract class SmartBaseShell extends StatefulWidget {
 /// - Public API for external callers
 ///
 /// Subclasses extend this to add field-specific state
-/// (e.g., _obscurePassword in password field, _selectedDate in date field).
+/// (e.g., _obscurePassword in password field).
 abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
     with AutomaticKeepAliveClientMixin<T> {
   @override
   bool get wantKeepAlive => true;
+
   /// The current validation error message, or null if valid.
   /// Updated by [_runValidation] and consumed by [_buildErrorText].
   /// Can be set externally via [setError].
   String? _errorText;
 
   /// Text controller for text-based fields.
-  /// Non-text fields (date, dropdown) may not use this.
   /// Initialized in [initState].
-  late final TextEditingController _controller;
+  late TextEditingController _controller;
 
   /// Focus node for this field.
   /// Either provided via config or created internally.
-  late final FocusNode _focusNode;
+  late FocusNode _focusNode;
 
   /// Tracks whether this state owns the focus node.
   /// Only nodes we create get disposed; external nodes are caller's responsibility.
-  late final bool _ownsFocusNode;
+  late bool _ownsFocusNode;
 
   /// Tracks whether this state owns the controller.
   /// Only controllers we create get disposed; external controllers are the
   /// caller's responsibility (same pattern as [_ownsFocusNode]).
-  late final bool _ownsController;
+  late bool _ownsController;
 
   /// Determines whether to render the supporting text below the field.
   bool get shouldRenderSupportingText => true;
@@ -96,30 +93,38 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
   void initState() {
     super.initState();
 
-    // Use provided focus node or create one
-    if (widget.config.focusNode != null) {
-      _focusNode = widget.config.focusNode!;
-      _ownsFocusNode = false;
-    } else {
-      _focusNode = FocusNode();
-      _ownsFocusNode = true;
-    }
+    _focusNode = widget.config.focusNode ?? FocusNode();
+    _ownsFocusNode = widget.config.focusNode == null;
+    _controller = widget.config.controller ?? TextEditingController();
+    _ownsController = widget.config.controller == null;
+  }
 
-    // Controller: use dev-provided controller if given, else create our own.
-    // Mirrors the focusNode pattern below.
-    if (widget.config.controller != null) {
-      _controller = widget.config.controller!;
-      _ownsController = false;
-    } else {
-      _controller = TextEditingController();
-      _ownsController = true;
+  /// Lets fields that rebind their listeners accept updated config bindings.
+  @protected
+  bool get updatesFieldBindings => false;
+
+  @override
+  void didUpdateWidget(covariant T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!updatesFieldBindings) return;
+
+    if (oldWidget.config.controller != widget.config.controller) {
+      if (_ownsController) _controller.dispose();
+      _controller = widget.config.controller ?? TextEditingController();
+      _ownsController = widget.config.controller == null;
+      _errorText = null;
+    }
+    if (oldWidget.config.focusNode != widget.config.focusNode) {
+      if (_ownsFocusNode) _focusNode.dispose();
+      _focusNode = widget.config.focusNode ?? FocusNode();
+      _ownsFocusNode = widget.config.focusNode == null;
     }
   }
 
   /// Runs all validators in sequence.
   ///
   /// - Applies auto-trim first (if configured)
-  /// - Runs built-in required check
+  /// - Runs built-in required and field-specific checks
   /// - Runs each custom validator in order
   /// - Stops at first error (short-circuit)
   /// - Updates [_errorText] via setState
@@ -149,6 +154,12 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
       return error;
     }
 
+    final fieldError = validateFieldValue(valueToValidate);
+    if (fieldError != null) {
+      setState(() => _errorText = fieldError);
+      return fieldError;
+    }
+
     // Run custom validators in sequence; stop at first error
     for (final validator in widget.config.validators) {
       final error = validator(valueToValidate);
@@ -162,6 +173,10 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
     setState(() => _errorText = null);
     return null;
   }
+
+  /// Checks field-specific constraints after required and before custom rules.
+  @protected
+  String? validateFieldValue(String? value) => null;
 
   /// Public method to programmatically validate the field.
   ///

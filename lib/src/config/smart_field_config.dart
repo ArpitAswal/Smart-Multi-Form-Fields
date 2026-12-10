@@ -23,9 +23,6 @@ part 'smart_text_config.dart';
 part 'smart_password_config.dart';
 part 'smart_phone_config.dart';
 part 'smart_otp_config.dart';
-part 'smart_date_config.dart';
-part 'smart_dropdown_config.dart';
-part 'smart_file_config.dart';
 
 /// Base sealed configuration class for all SmartFormField types.
 ///
@@ -43,10 +40,7 @@ part 'smart_file_config.dart';
 /// ├── SmartTextConfig       (text input)
 /// ├── SmartPasswordConfig   (password with visibility toggle)
 /// ├── SmartPhoneConfig      (phone with country picker)
-/// ├── SmartOtpConfig        (OTP with segmented boxes)
-/// ├── SmartDateConfig       (date/time picker)
-/// ├── SmartDropdownConfig   (searchable dropdown)
-/// └── SmartFileConfig       (file/image picker)
+/// └── SmartOtpConfig        (OTP with segmented boxes)
 /// ```
 ///
 /// Each subclass contains:

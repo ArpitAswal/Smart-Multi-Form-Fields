@@ -38,10 +38,17 @@ import '../../core/enums/password_strength.dart';
 /// ```
 class SmartStrengthMeter extends StatelessWidget {
   /// Creates a strength meter widget.
-  const SmartStrengthMeter({required this.strength, super.key});
+  const SmartStrengthMeter({
+    required this.strength,
+    this.isEmpty = false,
+    super.key,
+  });
 
   /// The current password strength level driving the display.
   final PasswordStrength strength;
+
+  /// Leaves the bar empty until the user enters a password.
+  final bool isEmpty;
 
   /// Total number of segments in the bar — fixed at 4.
   static const int _totalSegments = 4;
@@ -55,7 +62,7 @@ class SmartStrengthMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filledCount = strength.filledSegments;
+    final filledCount = isEmpty ? 0 : strength.filledSegments;
 
     return Semantics(
       // Announce strength change to screen readers

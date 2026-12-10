@@ -2,31 +2,12 @@
 //
 // SmartOtpConfig — sealed config for OTP / PIN code field (Phase 4).
 //
-// ARCHITECTURE NOTE:
-// Unlike SmartPhoneConfig, this field wraps NO third-party package. A single
-// underlying (visually hidden) TextField captures all real input — typed
-// digits AND full SMS autofill in one shot via AutofillHints.oneTimeCode,
-// which is a confirmed-real Flutter API (Android: AUTOFILL_HINT_SMS_OTP,
-// iOS: oneTimeCode). A Row of decorated boxes on top simply DISPLAYS that
-// field's current text, one character per box. This avoids the entire class
-// of bugs Phone hit (double error rendering, FormFieldState fights) since
-// we own 100% of the rendering — no opinionated third-party widget involved.
-//
-// VALUE SEMANTICS:
-// - Custom validators in `validators` receive the full entered code as a
-//   single string (e.g. "482913"), not per-box values.
-// - `.value` (via GlobalKey<SmartBaseShellState>.value) returns that same
-//   full code string.
-
 part of 'smart_field_config.dart';
 
-/// Configuration for [SmartFormField] when rendering an OTP / PIN code input.
+/// Configuration for SmartFormField when rendering an OTP or PIN input.
 ///
-/// Renders [length] individual boxes. Typing fills boxes left-to-right;
-/// backspace on an empty box moves focus to the previous box and clears it.
-/// SMS autofill (iOS out-of-the-box, Android via the platform's SMS
-/// Retriever/User Consent autofill service) fills all boxes at once when
-/// [enableSmsAutofill] is true (the default).
+/// The value is a string of ASCII digits, so a leading zero is preserved.
+/// Use [SmartOtpConfig.pin] for a masked PIN with SMS suggestions disabled.
 ///
 /// Example — minimal:
 /// ```dart
@@ -46,16 +27,110 @@ part of 'smart_field_config.dart';
 ///     length: 4,
 ///     obscureText: true,
 ///     autoSubmit: true,
-///     onCompleted: (code) => print('Code entered: $code'),
 ///     onSubmitted: (code) => verifyOtp(code),
 ///   ),
 /// )
 /// ```
 final class SmartOtpConfig extends SmartFieldConfig {
+  /// Creates an OTP field configuration.
+  SmartOtpConfig({
+    // ── Shared base properties ─────────────────────────────────────────────
+    super.label,
+    super.helperText,
+    super.isRequired = false,
+    super.validators = const [],
+    super.enabled = true,
+    super.labelStyle,
+    super.inputStyle,
+    super.helperStyle,
+    super.errorStyle,
+    super.focusNode,
+    super.controller,
+    super.nextFocusNode,
+    super.textInputAction,
+    super.onChanged,
+    super.onSubmitted,
+
+    // ── OTP-specific parameters ─────────────────────────────────────────────
+    this.length = 6,
+    this.obscureText = false,
+    this.obscuringCharacter = '●',
+    this.enableSmsAutofill = true,
+    this.onCompleted,
+    this.autoSubmit = false,
+    this.autofocus = false,
+    this.enabledBorderColor,
+    this.focusedBorderColor,
+    this.errorBorderColor,
+  }) : super(hint: null, hintStyle: null, autoTrim: false) {
+    if (length < 1) {
+      throw RangeError.range(length, 1, null, 'length');
+    }
+    if (obscuringCharacter.length != 1) {
+      throw ArgumentError.value(
+        obscuringCharacter,
+        'obscuringCharacter',
+        'Must be one UTF-16 code unit',
+      );
+    }
+  }
+
+  /// Creates a masked numeric PIN, with four digits and SMS autofill off.
+  SmartOtpConfig.pin({
+    String? label,
+    String? helperText,
+    bool isRequired = false,
+    List<String? Function(String?)> validators = const [],
+    bool enabled = true,
+    TextStyle? labelStyle,
+    TextStyle? inputStyle,
+    TextStyle? helperStyle,
+    TextStyle? errorStyle,
+    FocusNode? focusNode,
+    TextEditingController? controller,
+    FocusNode? nextFocusNode,
+    TextInputAction? textInputAction,
+    ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
+    int length = 4,
+    String obscuringCharacter = '●',
+    ValueChanged<String>? onCompleted,
+    bool autoSubmit = false,
+    bool autofocus = false,
+    Color? enabledBorderColor,
+    Color? focusedBorderColor,
+    Color? errorBorderColor,
+  }) : this(
+         label: label,
+         helperText: helperText,
+         isRequired: isRequired,
+         validators: validators,
+         enabled: enabled,
+         labelStyle: labelStyle,
+         inputStyle: inputStyle,
+         helperStyle: helperStyle,
+         errorStyle: errorStyle,
+         focusNode: focusNode,
+         controller: controller,
+         nextFocusNode: nextFocusNode,
+         textInputAction: textInputAction,
+         onChanged: onChanged,
+         onSubmitted: onSubmitted,
+         length: length,
+         obscureText: true,
+         obscuringCharacter: obscuringCharacter,
+         enableSmsAutofill: false,
+         onCompleted: onCompleted,
+         autoSubmit: autoSubmit,
+         autofocus: autofocus,
+         enabledBorderColor: enabledBorderColor,
+         focusedBorderColor: focusedBorderColor,
+         errorBorderColor: errorBorderColor,
+       );
+
   /// Number of OTP boxes (and therefore the required code length).
   ///
-  /// Defaults to 6 — the most common OTP length. Set to 4 for PIN-style
-  /// codes, or any other length your backend expects.
+  /// Defaults to 6 and must be positive.
   final int length;
 
   /// Whether entered digits are masked (shown as a dot) instead of the
@@ -67,47 +142,27 @@ final class SmartOtpConfig extends SmartFieldConfig {
 
   /// The character shown in place of a digit when [obscureText] is true.
   ///
-  /// Defaults to '●'.
+  /// Defaults to '●'. Must be one UTF-16 code unit for Flutter's text editor.
   final String obscuringCharacter;
 
-  /// Controls HOW the code is entered (Manual vs OS Autofill).
+  /// Requests one-time code suggestions from the platform, enabled by default.
   ///
-  /// When true (default): The operating system actively listens for incoming
-  /// text messages containing OTP codes.
-  /// - **iOS**: Works automatically. iOS parses incoming SMS and suggests the code
-  ///   above the keyboard.
-  /// - **Android**: Uses the SMS User Consent API. Android intercepts the SMS and
-  ///   prompts the user to allow the app to read it.
-  ///
-  /// **Permissions**: This requires NO special permissions (like READ_SMS) on
-  /// either platform. It uses secure, native OS APIs.
-  ///
-  /// **Usage**: Keep `true` for standard OTP verification screens. Set to `false`
-  /// ONLY if you are reusing this field for "Create a PIN" where no SMS is expected.
+  /// The OS autofill service decides when to offer a suggestion. The field
+  /// does not read SMS or request SMS permissions. Apps that already obtain
+  /// a code can assign it to their supplied [controller].
   final bool enableSmsAutofill;
 
-  /// Fires exactly once, the moment the [length]th character is entered
-  /// (via typing OR autofill) — informational: "the user has finished
-  /// entering a code of the right length." Does NOT imply the code is
-  /// correct, only that it's complete.
+  /// Reports a changed value containing exactly [length] digits.
   ///
-  /// Fires again if the user clears and re-completes the code.
+  /// Fires again for a different full code or after clearing and re-entry.
+  /// It reports completion before custom validation or app verification.
   final ValueChanged<String>? onCompleted;
 
-  /// Controls WHAT HAPPENS after the code is fully entered.
+  /// Validates each newly completed code and calls [onSubmitted] on success.
   ///
-  /// This is a powerful convenience wrapper that reduces boilerplate.
-  /// Instead of manually checking length inside `onChanged` and managing
-  /// `FocusNodes` to drop the keyboard, this handles it automatically.
-  ///
-  /// When true: The exact millisecond the last box is filled (via typing
-  /// or autofill), the field instantly dismisses the keyboard natively and
-  /// fires the [onSubmitted] callback. Best for modern, fast UX where no
-  /// "Verify" button is needed.
-  ///
-  /// When false (default): Completing the code only fires [onCompleted].
-  /// The keyboard remains open, and you decide separately when to actually
-  /// submit (e.g. forcing the user to tap a dedicated "Confirm" button).
+  /// Defaults to false. The keyboard action can submit in either mode. After
+  /// successful submission, focus moves to [nextFocusNode] if provided and
+  /// otherwise the keyboard is dismissed. The app verifies the actual code.
   final bool autoSubmit;
 
   /// Border color for the OTP boxes in their resting (enabled) state.
@@ -126,57 +181,6 @@ final class SmartOtpConfig extends SmartFieldConfig {
   ///
   /// Defaults to false.
   final bool autofocus;
-
-  /// Creates an OTP field configuration.
-  SmartOtpConfig({
-    // ── Shared base properties ─────────────────────────────────────────────
-    String? label,
-    String? helperText,
-    bool isRequired = false,
-    List<String? Function(String?)> validators = const [],
-    bool enabled = true,
-    TextStyle? labelStyle,
-    TextStyle? inputStyle,
-    TextStyle? helperStyle,
-    TextStyle? errorStyle,
-    FocusNode? focusNode,
-    TextEditingController? controller,
-    FocusNode? nextFocusNode,
-    TextInputAction? textInputAction,
-    ValueChanged<String>? onChanged,
-    ValueChanged<String>? onSubmitted,
-
-    // ── OTP-specific parameters ─────────────────────────────────────────────
-    this.length = 6,
-    this.obscureText = false,
-    this.obscuringCharacter = '●',
-    this.enableSmsAutofill = true,
-    this.onCompleted,
-    this.autoSubmit = false,
-    this.autofocus = false,
-    this.enabledBorderColor,
-    this.focusedBorderColor,
-    this.errorBorderColor,
-  }) : super(
-         label: label,
-         hint: null,
-         helperText: helperText,
-         isRequired: isRequired,
-         validators: validators,
-         enabled: enabled,
-         autoTrim: true,
-         labelStyle: labelStyle,
-         inputStyle: inputStyle,
-         hintStyle: null,
-         helperStyle: helperStyle,
-         errorStyle: errorStyle,
-         focusNode: focusNode,
-         controller: controller,
-         nextFocusNode: nextFocusNode,
-         textInputAction: textInputAction,
-         onChanged: onChanged,
-         onSubmitted: onSubmitted,
-       );
 
   @override
   SmartFieldType get type => SmartFieldType.otp;

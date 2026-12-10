@@ -7,9 +7,6 @@
 // - password    → SmartPasswordConfig     → SmartPasswordFieldImpl
 // - phone       → SmartPhoneConfig        → SmartPhoneFieldImpl
 // - otp         → SmartOtpConfig          → SmartOtpFieldImpl
-// - date        → SmartDateConfig         → SmartDateFieldImpl
-// - dropdown    → SmartDropdownConfig     → SmartDropdownFieldImpl
-// - file        → SmartFileConfig         → SmartFileFieldImpl
 //
 // This enum is the public interface for field type selection.
 // Internally, SmartFormField uses pattern matching on config types.
@@ -63,21 +60,14 @@ enum SmartFieldType {
   /// Use for: SMS OTP, app-generated codes.
   otp,
 
-  /// Date/time picker with multiple modes (Phase 5).
-  ///
-  /// Paired with [SmartDateConfig].
-  /// Use for: birthdate, appointment date, date ranges, time selection.
+  // Retain the values exposed in 1.3.0 so exhaustive switches and stored
+  // enum names remain compatible. These values have no public config.
+  /// Reserved field type.
   date,
 
-  /// Searchable dropdown with options (Phase 6).
-  ///
-  /// Paired with [SmartDropdownConfig].
-  /// Use for: country selection, category selection, state/province, etc.
+  /// Reserved field type.
   dropdown,
 
-  /// File/image picker with validation (Phase 7).
-  ///
-  /// Paired with [SmartFileConfig].
-  /// Use for: image uploads, document uploads, profile pictures.
+  /// Reserved field type.
   file,
 }

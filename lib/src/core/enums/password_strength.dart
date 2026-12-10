@@ -15,16 +15,16 @@ import '../constants/smart_constants.dart';
 /// Used by [PasswordStrengthScorer] to score a password and by
 /// [SmartStrengthMeter] to display the corresponding color and label.
 enum PasswordStrength {
-  /// Empty or too short — no segments filled.
+  /// Too short or one character category — one segment filled.
   weak,
 
-  /// Meets length minimum but lacks complexity — one segment filled.
+  /// Meets the length minimum with two character categories — two segments filled.
   fair,
 
-  /// Meets length and some complexity criteria — three segments filled.
+  /// Meets the length minimum with three character categories — three segments filled.
   strong,
 
-  /// Meets all criteria — all four segments filled.
+  /// Meets the length minimum with all four character categories — four segments filled.
   veryStrong;
 
   /// Human-readable label shown beneath the strength meter.
@@ -40,8 +40,8 @@ enum PasswordStrength {
   /// Number of filled segments in the 4-segment meter.
   int get filledSegments {
     return switch (this) {
-      PasswordStrength.weak => 0,
-      PasswordStrength.fair => 1,
+      PasswordStrength.weak => 1,
+      PasswordStrength.fair => 2,
       PasswordStrength.strong => 3,
       PasswordStrength.veryStrong => 4,
     };
