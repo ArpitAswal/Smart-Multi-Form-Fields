@@ -3,9 +3,7 @@
 # Internal AI and development documentation files
 AGENTS.md
 agent.md
-app_summary.md
 app_flow.md
-plan.md
 ARCHITECTURE.md
 PROGRESS.md
 PACKAGE_SUMMARY.md

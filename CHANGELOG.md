@@ -15,6 +15,12 @@
 - Password strength now progresses through all four segments. `abcdefgh1` scores Fair, and the public `PasswordStrength.filledSegments` values for Weak and Fair are now 1 and 2.
 - Updated the README with each config's introduction version and matching screenshots for Text, Password, Phone, OTP, and Date.
 
+### Known limitations
+
+- **Date:** Selections represent calendar days. Applications handle times and time zones separately. Both endpoints are inclusive, and a range cannot skip blocked days between them.
+- **Date:** Automatic slash insertion applies to single-date entry in supported month-first and day-first locales. Range entry and other date formats use Flutter's standard localized picker.
+- **OTP:** Input accepts ASCII digits `0–9`. OTP completion and auto-submit check the field's rules. The application verifies the code and handles expiry and resend.
+
 ## 1.3.0
 
 ### Added
@@ -35,6 +41,11 @@
 - Removed `hint`/`hintStyle` from `SmartOtpConfig` — a single placeholder string has no sensible place to render across multiple separate boxes
 - Removed the default global `InputDecorationTheme` border from wrapping the whole boxes row (the app's shared text-field border was being drawn around the entire OTP group in addition to each box's own border) — the hidden field now explicitly uses `InputBorder.none`
 - Fixed sequential backspacing: tapping anywhere in the boxes row previously could leave the hidden cursor positioned at the wrong index, silently breaking backspace. The hidden field's selection is now clamped to the end of the entered text on every interaction, so backspace always removes the last entered digit regardless of where the user taps
+
+### Known limitations
+
+- OTP and PIN input accepts numeric codes. Codes are strings so leading zeroes are preserved.
+- SMS autofill depends on the operating system and its autofill service. Applications that retrieve SMS codes directly can supply them through their own `TextEditingController`. Code delivery and verification are application responsibilities.
 
 ## 1.2.0
 

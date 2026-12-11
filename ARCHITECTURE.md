@@ -242,8 +242,9 @@ caller-owned objects alive.
 `SmartDateConfig` and `SmartDateConfig.range()` share a renderer. It stores
 the selection as a typed calendar day or range. The shell validates its
 serialized value through the same required and custom validation pipeline
-used by other fields. The locale or display formatter only affects the
-visible text.
+used by other fields. The app's Material locale controls picker labels and
+input parsing. A custom display formatter changes the visible selection
+while the serialized value retains its fixed calendar-date format.
 
 The Material picker receives the configured bounds and availability rule.
 Range validation checks every calendar day in the interval, including the
@@ -313,7 +314,7 @@ smart_form_field/
 │           └── date_demo_screen.dart
 │
 ├── ARCHITECTURE.md                  (this file)
-├── APP_SUMMARY.md                   (overview)
+├── PACKAGE_SUMMARY.md               (overview)
 ├── pubspec.yaml
 └── README.md
 ```
@@ -729,8 +730,9 @@ clearing, and blocked interior days.
    - All inputs validated before processing
    - Extensible for custom validation
 
-4. **No user data stored**
-   - Values kept only in TextEditingController
-   - Disposed on widget teardown
+4. **Field state stays local**
+   - Text-based fields hold input in a controller. Date fields retain typed
+     selections in widget state.
+   - Applications own persistence and server-side verification.
 
 ---

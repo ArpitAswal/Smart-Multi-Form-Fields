@@ -2,13 +2,12 @@
 
 ## What Is This?
 
-`smart_multi_form_fields` is a production-grade Flutter package that provides a **single,
-reusable form field widget** capable of rendering any common input type — text,
-password, phone, OTP, or date — through a clean, type-safe API.
-
-Developers use **one widget** (`SmartFormField`) and supply a **typed configuration
-object** to specify the desired behaviour. The package routes internally to the
-correct renderer. The developer never needs to know or import anything else.
+`smart_multi_form_fields` provides a Material form widget for text, password,
+international phone numbers, OTP and PIN codes, and dates. Developers pass a
+concrete `SmartFieldConfig` to `SmartFormField`. The sealed configuration
+hierarchy lets Dart check dispatcher coverage at compile time. A shared
+field shell coordinates labels, focus, validation, error presentation, and
+programmatic access.
 
 ---
 
@@ -46,9 +45,8 @@ Subclasses override a single method (`buildFieldWidget`) to provide their specif
 input widget. This guarantees visual consistency with zero duplication.
 
 ### Single Public Widget
-`SmartFormField` is the only widget a developer imports.
-It is a thin dispatcher — it accepts a sealed config and delegates to the correct
-implementation. All implementation detail is package-internal.
+Applications import the package entry point for `SmartFormField` and its
+configs. The widget dispatches to a renderer based on the config's type.
 
 ---
 
@@ -142,10 +140,65 @@ implementation. All implementation detail is package-internal.
 
 ### Date Field (`SmartDateConfig`)
 
-The Material picker supports both a single date and an inclusive date range.
-The app can restrict selection to available days, customize visible
-formatting, and receive a typed value. A range fails validation if it contains
-any blocked day, including an interior day.
+Use a single date for birthdays, appointments, or deadlines. Use a range for
+bookings, absences, or reports that use an inclusive start and end date.
+
+| Feature | Details |
+|---|---|
+| Single date | `SmartDateConfig(...)` selects one calendar day and reports it through `onDateChanged` as `DateTime?`. |
+| Date range | `SmartDateConfig.range(...)` selects an inclusive interval and reports it through `onRangeChanged` as `DateTimeRange<DateTime>?`. |
+| Date bounds | `firstDate` and `lastDate` define an inclusive selection window. |
+| Availability | `selectableDayPredicate` can restrict selection to weekdays or omit specific dates. Every date in a range must pass the predicate. |
+| Picker entry mode | `initialEntryMode` opens the Material picker in calendar or text entry mode. |
+| Slash insertion | `autoFormatDateInput` inserts slashes during single-date entry for supported month-first and day-first locales. |
+| Display formatting | `dateFormatter` formats each selected date for display. Input parsing still follows the app's Material locale. |
+| Initial selection | `initialDate` or `initialDateRange` seeds the field. Cancel preserves the current selection. |
+| Validation | `isRequired` and availability checks run before `dateValidator` or `rangeValidator`. Use `validateMode` to control when errors appear. |
+| Clear or reset | `showClearButton` adds a clear action. Calling `reset()` also empties the field. The typed callback receives `null` when a selection is cleared. |
+| Form value | `GlobalKey<SmartBaseShellState>.currentState?.value` returns `yyyy-MM-dd` for a single date, `yyyy-MM-dd/yyyy-MM-dd` for a range, or an empty string. |
+
+For a birth date, the maximum allowed day is today. The input opens in text
+entry and inserts slashes where the app locale supports it.
+
+```dart
+SmartFormField(
+  config: SmartDateConfig(
+    label: 'Date of birth',
+    firstDate: DateTime(1900),
+    lastDate: DateTime.now(),
+    isRequired: true,
+    initialEntryMode: DatePickerEntryMode.input,
+    autoFormatDateInput: true,
+    onDateChanged: (date) => selectedBirthday = date,
+  ),
+)
+```
+
+For a booking range, a closure blocks the entire selection if it falls
+between check-in and check-out. A typed validator can apply additional rules
+such as requiring an overnight stay.
+
+```dart
+final closedDay = DateTime(2027, 1, 15);
+
+SmartFormField(
+  config: SmartDateConfig.range(
+    label: 'Stay dates',
+    firstDate: DateTime(2027, 1, 1),
+    lastDate: DateTime(2027, 12, 31),
+    selectableDayPredicate: (day) => !DateUtils.isSameDay(day, closedDay),
+    rangeValidator: (range) =>
+        range != null && DateUtils.isSameDay(range.start, range.end)
+            ? 'Choose a stay of at least one night'
+            : null,
+    showClearButton: true,
+    onRangeChanged: (range) => selectedStay = range,
+  ),
+)
+```
+
+Values represent calendar days. The application handles time-of-day and
+time-zone requirements.
 
 ---
 
@@ -299,7 +352,37 @@ final _otpController = TextEditingController();
 // ... elsewhere, once your app reads the SMS:
 _otpController.text = '012345';
 
-// 5. Programmatic Validation on Submit
+// 5. Date Field Example
+final _dateKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: _dateKey,
+  config: SmartDateConfig(
+    label: 'Date of birth',
+    firstDate: DateTime(1900),
+    lastDate: DateTime.now(),
+    isRequired: true,
+    initialEntryMode: DatePickerEntryMode.input,
+    autoFormatDateInput: true,
+    onDateChanged: (date) => selectedBirthday = date,
+  ),
+);
+
+// For a date range, use SmartDateConfig.range(...):
+SmartFormField(
+  config: SmartDateConfig.range(
+    label: 'Stay dates',
+    firstDate: DateTime(2027, 1, 1),
+    lastDate: DateTime(2027, 12, 31),
+    showClearButton: true,
+    onRangeChanged: (range) => selectedStay = range,
+  ),
+);
+
+// Value is yyyy-MM-dd for single dates, or yyyy-MM-dd/yyyy-MM-dd for ranges:
+final birthDate = _dateKey.currentState?.value; // e.g. "2000-05-14"
+
+// 6. Programmatic Validation on Submit
 void _onSubmit() {
   final nameError = _nameKey.currentState?.validate();
   final passwordError = _passwordKey.currentState?.validate();

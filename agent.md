@@ -1,8 +1,8 @@
 # Repository working guide
 
-- Read [ARCHITECTURE.md](ARCHITECTURE.md), [plan.md](plan.md),
-  [app_flow.md](app_flow.md), [app_summary.md](app_summary.md), and
-  [README.md](README.md) before changing behavior. Preserve unrelated edits.
+- Read [ARCHITECTURE.md](ARCHITECTURE.md), [PACKAGE_SUMMARY.md](PACKAGE_SUMMARY.md),
+  [app_flow.md](app_flow.md), and [README.md](README.md) before changing behavior.
+  Preserve unrelated edits.
 - Keep field configs in `lib/src/config/` as final parts of the sealed config
   library. Route field types through the exhaustive `SmartFormField` switch.
   Use the public package import in consumers and examples.

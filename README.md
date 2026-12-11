@@ -1,6 +1,17 @@
 # Smart Form Field (`smart_multi_form_fields`)
 
-Build text, password, international phone, OTP, and date fields through one Flutter widget. `SmartFormField` provides typed configuration, shared validation, and Material theming.
+`smart_multi_form_fields` is a Flutter library for composing Material forms
+through a single widget, `SmartFormField`. Its sealed `SmartFieldConfig`
+hierarchy gives each input a type-specific API. Dart checks that the
+pattern-matching dispatcher handles every configuration at compile time.
+A shared field shell handles labels, focus, validation, and error
+presentation.
+
+The package provides text input with debounced search, password strength and
+confirmation, country-aware phone validation with E.164 output, segmented
+OTP and PIN input, and calendar date and range selection. Fields integrate
+with the app's Material theme and expose a common API for reading, validating,
+and resetting values.
 
 ---
 
@@ -455,6 +466,11 @@ SmartFormField(
 |:---:|:---:|
 | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_field_demo.png" alt="Date field and selected range" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_range_picker.png" alt="Range picker" width="300"> |
 
+#### 1. Select a single date within bounds
+
+Use `SmartDateConfig(...)` for a calendar date such as a birthday. Set
+`firstDate` and `lastDate` to define the inclusive selection window.
+
 ```dart
 SmartFormField(
   config: SmartDateConfig(
@@ -462,12 +478,35 @@ SmartFormField(
     isRequired: true,
     firstDate: DateTime(1900),
     lastDate: DateTime.now(),
-    initialEntryMode: DatePickerEntryMode.input,
-    autoFormatDateInput: true,
     onDateChanged: (date) => selectedBirthday = date,
   ),
 )
 ```
+
+#### 2. Open with localized typed entry
+
+Set `initialEntryMode` to open the text dialog. Enable `autoFormatDateInput`
+to insert slashes as users type in supported `MM/DD/YYYY` and `DD/MM/YYYY`
+locales. Users can switch back to the calendar. For other locale formats, the
+field uses Flutter's standard localized input.
+
+```dart
+SmartFormField(
+  config: SmartDateConfig(
+    label: 'Date of birth',
+    firstDate: DateTime(1900),
+    lastDate: DateTime.now(),
+    initialEntryMode: DatePickerEntryMode.input,
+    autoFormatDateInput: true,
+  ),
+)
+```
+
+#### 3. Select an inclusive range with a closure date
+
+Use `SmartDateConfig.range(...)` to collect a start and end date. Every
+calendar day in the range must be available, including days between the
+endpoints. This applies to both calendar selection and typed entry.
 
 ```dart
 SmartFormField(
@@ -476,40 +515,86 @@ SmartFormField(
     label: 'Stay dates',
     firstDate: DateTime(2027, 1, 1),
     lastDate: DateTime(2027, 12, 31),
-    selectableDayPredicate: (day) => day.weekday != DateTime.sunday,
+    selectableDayPredicate: (day) =>
+        !DateUtils.isSameDay(day, DateTime(2027, 1, 15)),
     showClearButton: true,
+    rangeValidator: (range) =>
+        range != null && DateUtils.isSameDay(range.start, range.end)
+            ? 'Choose a stay of at least one night'
+            : null,
     onRangeChanged: (range) => selectedStay = range,
   ),
 )
 ```
 
-This snippet rejects any range containing a Sunday, including when both
-endpoints are available. Both picker modes apply this rule. Bounds are
-inclusive. Use a fast, side-effect-free `selectableDayPredicate`, since the
-picker may call it repeatedly.
+The example rejects stays that include January 15. The custom validator also
+requires distinct check-in and check-out dates. Keep
+`selectableDayPredicate` fast and synchronous because the picker may call it
+repeatedly.
+
+#### 4. Limit appointments to weekdays and customize display
+
+```dart
+final today = DateUtils.dateOnly(DateTime.now());
+
+SmartFormField(
+  config: SmartDateConfig(
+    label: 'Office visit',
+    firstDate: today,
+    lastDate: DateTime(today.year, today.month + 1, today.day),
+    selectableDayPredicate: (day) => day.weekday <= DateTime.friday,
+    dateFormatter: (context, day) =>
+        MaterialLocalizations.of(context).formatShortDate(day),
+  ),
+)
+```
+
+`dateFormatter` controls the selected value displayed in the field. The
+picker uses the app's Material locale for parsing, and the serialized value
+uses a stable date format.
+
+#### 5. Prefill, clear, and reset
 
 Use `initialDate` or `initialDateRange` to seed the field. Cancel keeps the
 current selection. The clear button and `reset()` empty the field and report
 `null` if the selection changed. Supply a new widget key when a different
 record should start with a different initial selection.
 
-The field uses the app's Material locale for display. Override
-`dateFormatter: (context, day) => …` to customize how each date appears.
-The picker keeps its own localized input format. Read
-`key.currentState?.value` for `yyyy-MM-dd` or `yyyy-MM-dd/yyyy-MM-dd` (an
-empty string when cleared). The typed callbacks deliver a `DateTime?` or
-`DateTimeRange<DateTime>?`. The dates represent calendar days, so their
-year, month, and day are preserved without conversion to UTC.
+```dart
+SmartFormField(
+  key: visitKey, // GlobalKey<SmartBaseShellState>
+  config: SmartDateConfig(
+    label: 'Appointment date',
+    firstDate: DateTime(2027, 1, 1),
+    lastDate: DateTime(2027, 12, 31),
+    initialDate: DateTime(2027, 2, 5),
+    showClearButton: true,
+  ),
+)
 
-Set `autoFormatDateInput: true` on a single-date field to insert `/` as users
-type. The dialog follows the app's Material locale, using `MM/DD/YYYY`
-for month-first locales like English (US) and `DD/MM/YYYY` for day-first
-locales like English (UK). The flag defaults to `false`. Other date formats
-use Flutter's standard localized input.
+// In a reset handler:
+visitKey.currentState?.reset();
+```
 
-Use `dateValidator` or `rangeValidator` for rules beyond required fields,
-date bounds, and availability. Open **All Demos → Date Field** to try a
-birthday, a weekday visit, and a booking range.
+#### 6. Validate and read a date on submit
+
+Use `dateValidator` or `rangeValidator` for business rules beyond required
+fields, bounds, and availability. Typed change callbacks deliver a
+`DateTime?` or `DateTimeRange<DateTime>?`. Read the shared field state when a
+string is easier to submit or store.
+
+```dart
+final state = bookingDatesKey.currentState;
+if (state != null && state.validate() == null) {
+  final bookingDates = state.value; // yyyy-MM-dd/yyyy-MM-dd
+  // Submit bookingDates to your app.
+}
+```
+
+A single date uses `yyyy-MM-dd`, and a cleared field returns an empty string.
+The year, month, and day represent a calendar date without a time or time
+zone. Open **All Demos → Date Field** to try a birthday, a weekday visit, and
+a booking range.
 
 ## `SmartTextConfig` Property Reference
 
@@ -673,4 +758,6 @@ We welcome feature requests, bug reports, and pull requests! To ensure issues ar
 
 ## License
 
-MIT License.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+Developed with ❤️ by **Arpit Aswal**.
