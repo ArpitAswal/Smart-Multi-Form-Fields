@@ -1,6 +1,6 @@
 # Smart Form Field (`smart_multi_form_fields`)
 
-A production-grade, type-safe Flutter form field package that provides a **single public widget** (`SmartFormField`) capable of rendering multiple input types through a sealed configuration hierarchy.
+Build text, password, international phone, OTP, and date fields through one Flutter widget. `SmartFormField` provides typed configuration, shared validation, and Material theming.
 
 ---
 
@@ -12,24 +12,26 @@ A production-grade, type-safe Flutter form field package that provides a **singl
 | Password | `SmartPasswordConfig` | 1.1.0 | Complete |
 | Phone | `SmartPhoneConfig` | 1.2.0 | Complete |
 | OTP / PIN | `SmartOtpConfig` | 1.3.0 | Improved in 1.4.0 |
+| Date and date range | `SmartDateConfig` | 1.4.0 | Complete |
 
 ---
 
 ## Features
 
-- 📱 **Supported Platforms**: Tested and officially supported on **Android** & **iOS**.
+- 📱 **Supported Platforms**: **Android** and **iOS**.
 - 🎯 **Single Public Widget**: `SmartFormField(config: ...)` for every input type.
 - 🔒 **Type-Safe Sealed Configs**: `SmartFieldConfig` is sealed — compile-time safety, zero dead properties.
 - 🛡️ **Built-in Validation**: Required check, `minLength`, `maxLength`, custom validator chain (`SmartValidators.email`).
 - 🔑 **Password Strength & Custom Scoring**: Animated 4-segment strength meter, custom scoring algorithms, custom meter UI, obscuring character selection (`•`, `*`), custom eye icons.
 - 🔄 **Confirm Password Matching**: Real-time exact string match validation via `confirmPasswordController`.
 - ✍️ **Formatting & Capitalization**: `autoCapitalizeWords`, custom `inputFormatters`, auto-trimming.
-- 🔌 **External Controller**: Optional `controller` property — you own disposal if provided, package handles it if omitted.
+- 🔌 **External Controller**: Text-based fields accept an optional controller and dispose of controllers they create.
 - 🎨 **Automatic Theming**: Seamlessly inherits app `InputDecorationTheme` and light/dark `ColorScheme`.
 - ☎️ **Phone Field with Real Validation**: Country-code picker with flags, `libphonenumber`-derived per-country format validation, and E.164-formatted output — no manual dial-code string manipulation needed.
 - ⏱ **Debounced & Async Search**: `SmartTextConfig.search()` with race-condition-safe async execution.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
 - 🔢 **OTP / PIN Field**: Numeric codes with paste, platform autofill suggestions, a masked PIN preset, adaptive layout, and validated auto-submit. The OTP field adds no dependencies.
+- 📅 **Date Field**: Single dates and inclusive ranges with Material pickers, date bounds, and custom availability rules.
 
 ---
 
@@ -56,7 +58,7 @@ import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
 | Basic Text & Email Validation | Bio Multiline & Character Counter |
 |:---:|:---:|
-| ![Text Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_text_email_validation.png) | ![Text Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/text_multiline_character_counter.png) |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_text_email_validation.png" alt="Text Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/text_multiline_character_counter.png" alt="Text Field Demo 2" width="300"> |
 
 #### 1. Basic Text Input & Validation
 
@@ -183,7 +185,7 @@ void onSubmit() {
 
 | Strength Meter & Custom Policy | Custom Validators & Live Values Card |
 |:---:|:---:|
-| ![Password Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/strength_meter.png) | ![Password Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_password_validators.png) |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/strength_meter.png" alt="Password Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_password_validators.png" alt="Password Field Demo 2" width="300"> |
 
 #### 1. Password with Strength Meter
 
@@ -294,7 +296,7 @@ SmartFormField(
 
 | Phone Field Implementation | Validation & Selection |
 |:---:|:---:|
-| ![Phone Field Demo 1](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/phone_field.png) | ![Phone Field Demo 2](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_flag_phone.png) |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/phone_field.png" alt="Phone Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_flag_phone.png" alt="Phone Field Demo 2" width="300"> |
 
 #### 1. Basic Phone Field
 
@@ -342,7 +344,9 @@ final phone = _phoneKey.currentState?.value;
 
 ### Section 4: OTP / PIN Input (`SmartOtpConfig`)
 
-![Six-digit OTP field](https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_otp_code.png)
+| Manual OTP verification | Simulated autofill and auto-submit |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_otp_code.png" alt="Manual OTP verification" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/autofill_code.png" alt="Simulated autofill and auto-submit" width="300"> |
 
 Open **All Demos → OTP Field** in the [example app](example/lib/screens/otp_demo_screen.dart)
 to try manual verification, a rejected code and retry, simulated autofill, a
@@ -445,6 +449,68 @@ SmartFormField(
 
 ---
 
+### Section 5: Calendar dates and ranges (`SmartDateConfig`)
+
+| Date field and selected range | Range picker |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_field_demo.png" alt="Date field and selected range" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_range_picker.png" alt="Range picker" width="300"> |
+
+```dart
+SmartFormField(
+  config: SmartDateConfig(
+    label: 'Date of birth',
+    isRequired: true,
+    firstDate: DateTime(1900),
+    lastDate: DateTime.now(),
+    initialEntryMode: DatePickerEntryMode.input,
+    autoFormatDateInput: true,
+    onDateChanged: (date) => selectedBirthday = date,
+  ),
+)
+```
+
+```dart
+SmartFormField(
+  key: bookingDatesKey, // GlobalKey<SmartBaseShellState>
+  config: SmartDateConfig.range(
+    label: 'Stay dates',
+    firstDate: DateTime(2027, 1, 1),
+    lastDate: DateTime(2027, 12, 31),
+    selectableDayPredicate: (day) => day.weekday != DateTime.sunday,
+    showClearButton: true,
+    onRangeChanged: (range) => selectedStay = range,
+  ),
+)
+```
+
+This snippet rejects any range containing a Sunday, including when both
+endpoints are available. Both picker modes apply this rule. Bounds are
+inclusive. Use a fast, side-effect-free `selectableDayPredicate`, since the
+picker may call it repeatedly.
+
+Use `initialDate` or `initialDateRange` to seed the field. Cancel keeps the
+current selection. The clear button and `reset()` empty the field and report
+`null` if the selection changed. Supply a new widget key when a different
+record should start with a different initial selection.
+
+The field uses the app's Material locale for display. Override
+`dateFormatter: (context, day) => …` to customize how each date appears.
+The picker keeps its own localized input format. Read
+`key.currentState?.value` for `yyyy-MM-dd` or `yyyy-MM-dd/yyyy-MM-dd` (an
+empty string when cleared). The typed callbacks deliver a `DateTime?` or
+`DateTimeRange<DateTime>?`. The dates represent calendar days, so their
+year, month, and day are preserved without conversion to UTC.
+
+Set `autoFormatDateInput: true` on a single-date field to insert `/` as users
+type. The dialog follows the app's Material locale, using `MM/DD/YYYY`
+for month-first locales like English (US) and `DD/MM/YYYY` for day-first
+locales like English (UK). The flag defaults to `false`. Other date formats
+use Flutter's standard localized input.
+
+Use `dateValidator` or `rangeValidator` for rules beyond required fields,
+date bounds, and availability. Open **All Demos → Date Field** to try a
+birthday, a weekday visit, and a booking range.
+
 ## `SmartTextConfig` Property Reference
 
 | Property | Type | Description |
@@ -540,6 +606,20 @@ SmartFormField(
 | `controller` | `TextEditingController?` | Caller-owned text controller for reading, filling, or clearing a code. |
 | `validators` | `List<SmartValidator>` | Custom validators — receive the full entered code as one string |
 
+## `SmartDateConfig` Property Reference
+
+| Property | Applies to | Description |
+|---|---|---|
+| `firstDate`, `lastDate` | Both | Inclusive bounds for selectable dates. |
+| `initialDate` / `initialDateRange` | Date / range | Seeds the initial selection. |
+| `onDateChanged` / `onRangeChanged` | Date / range | Reports the typed selection and reports `null` when cleared. |
+| `dateValidator` / `rangeValidator` | Date / range | Custom validation for the typed selection. |
+| `selectableDayPredicate` | Both | Restricts available days. Every day in a range must pass. |
+| `dateFormatter` | Both | Formats each selected date for display. |
+| `initialEntryMode` | Both | Controls whether the picker opens in calendar or text entry mode. |
+| `autoFormatDateInput` | Date | Inserts slashes as users type in supported locales. Defaults to `false`. |
+| `showClearButton` | Both | Shows a clear action when the field has a selection. |
+
 ---
 
 ## Develop and run the example
@@ -559,7 +639,7 @@ configs and renderers are under `lib/src/`, and dedicated demos live under
 `example/lib/screens/`. To build the example for Android, run
 `flutter build apk -t example/lib/main.dart` from the repository root. For a package release, run
 `dart pub publish --dry-run` from the repository root before publishing.
-See [ARCHITECTURE.md](ARCHITECTURE.md) and [agent.md](agent.md) for conventions.
+See [ARCHITECTURE.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/otp_field_branch/ARCHITECTURE.md) and [agent.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/otp_field_branch/agent.md) for conventions.
 
 ## 🤝 Community, Feedback & Contributing
 

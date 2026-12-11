@@ -4,6 +4,7 @@
 // Rendered on pub.dev's Example tab.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 import 'screens/all_field_demo_screen.dart';
 
@@ -20,6 +21,12 @@ class SmartFormFieldExampleApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Smart Form Field Example',
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [
+        Locale('en', 'US'),
+        Locale('en', 'GB'),
+        Locale('en', 'IN'),
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF02569B),
@@ -98,6 +105,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
   final _phoneKey = GlobalKey<SmartBaseShellState>();
   final _passwordKey = GlobalKey<SmartBaseShellState>();
   final _confirmKey = GlobalKey<SmartBaseShellState>();
+  final _birthDateKey = GlobalKey<SmartBaseShellState>();
   final _otpKey = GlobalKey<SmartBaseShellState>();
 
   final _passwordController = TextEditingController();
@@ -116,6 +124,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
     final phoneError = _phoneKey.currentState?.validate();
     final passwordError = _passwordKey.currentState?.validate();
     final confirmError = _confirmKey.currentState?.validate();
+    final birthDateError = _birthDateKey.currentState?.validate();
     final otpError = _otpKey.currentState?.validate();
 
     if (nameError == null &&
@@ -123,12 +132,14 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
         phoneError == null &&
         passwordError == null &&
         confirmError == null &&
+        birthDateError == null &&
         otpError == null) {
       setState(() {
         _submittedData =
             'Name: ${_nameKey.currentState?.value}\n'
             'Email: ${_emailKey.currentState?.value}\n'
             'Phone: ${_phoneKey.currentState?.value}\n'
+            'Date of birth: ${_birthDateKey.currentState?.value}\n'
             'Password: ${_passwordKey.currentState?.value}\n'
             'OTP: Format accepted';
       });
@@ -226,7 +237,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
 
             const SizedBox(height: 16),
 
-            // ── 6. OTP Code Input ──────────────────────────────
+            // OTP code
             SmartFormField(
               key: _otpKey,
               config: SmartOtpConfig(
@@ -236,6 +247,22 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
                 autoSubmit: true,
                 obscureText: true,
                 obscuringCharacter: '#',
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            SmartFormField(
+              key: _birthDateKey,
+              config: SmartDateConfig(
+                label: 'Date of birth',
+                hint: 'Choose a date',
+                isRequired: true,
+                firstDate: DateTime(1900),
+                lastDate: DateTime.now().add(const Duration(days: 30)),
+                showClearButton: true,
+                dateFormatter: (context, date) =>
+                    MaterialLocalizations.of(context).formatShortDate(date),
               ),
             ),
 

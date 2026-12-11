@@ -6,6 +6,7 @@
 // Each demo screen tests specific features of that field type.
 
 import 'package:flutter/material.dart';
+import 'date_demo_screen.dart';
 import 'otp_demo_screen.dart';
 import 'password_demo_screen.dart';
 import 'phone_demo_screen.dart';
@@ -79,6 +80,14 @@ class AllFieldsDemoScreen extends StatelessWidget {
             status: '✅ Complete',
             statusColor: Colors.green,
             onTap: () => _navigateTo(context, const OtpDemoScreen()),
+          ),
+          const SizedBox(height: 12),
+          _DemoCard(
+            title: 'Date Field',
+            subtitle: 'Single dates and date ranges',
+            status: '✅ Complete',
+            statusColor: Colors.green,
+            onTap: () => _navigateTo(context, const DateDemoScreen()),
           ),
           const SizedBox(height: 32),
         ],

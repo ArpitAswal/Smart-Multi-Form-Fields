@@ -4,7 +4,7 @@
 
 `smart_multi_form_fields` is a production-grade Flutter package that provides a **single,
 reusable form field widget** capable of rendering any common input type — text,
-password, phone, or OTP — through a clean, type-safe API.
+password, phone, OTP, or date — through a clean, type-safe API.
 
 Developers use **one widget** (`SmartFormField`) and supply a **typed configuration
 object** to specify the desired behaviour. The package routes internally to the
@@ -52,7 +52,7 @@ implementation. All implementation detail is package-internal.
 
 ---
 
-## Key Features (Phases 1–4 — Text, Password, Phone & OTP Fields)
+## Key Features (Text, Password, Phone, OTP, and Date)
 
 ### Text Field (`SmartTextConfig`)
 
@@ -140,6 +140,15 @@ implementation. All implementation detail is package-internal.
 
 ---
 
+### Date Field (`SmartDateConfig`)
+
+The Material picker supports both a single date and an inclusive date range.
+The app can restrict selection to available days, customize visible
+formatting, and receive a typed value. A range fails validation if it contains
+any blocked day, including an interior day.
+
+---
+
 ## Architecture at a Glance
 
 ```
@@ -166,6 +175,7 @@ smart_multi_form_fields/
 │       │   ├── smart_password_config.dart
 │       │   ├── smart_phone_config.dart
 │       │   ├── smart_otp_config.dart
+│       │   └── smart_date_config.dart
 │       │
 │       ├── widgets/
 │       │   ├── smart_form_field.dart          (the dispatcher)
@@ -177,6 +187,7 @@ smart_multi_form_fields/
 │       │       ├── smart_password_field_impl.dart
 │       │       ├── smart_phone_field_impl.dart
 │       │       ├── smart_otp_field_impl.dart
+│       │       └── smart_date_field_impl.dart
 │       │
 │       └── formatters/                        (TextInputFormatters)
 │           ├── capitalize_formatter.dart
@@ -191,10 +202,9 @@ smart_multi_form_fields/
 │           ├── password_demo_screen.dart
 │           ├── phone_demo_screen.dart
 │           ├── otp_demo_screen.dart
+│           └── date_demo_screen.dart
 │
-├── PROGRESS.md                      (tracking document)
 ├── ARCHITECTURE.md                  (design principles & rules)
-├── AGENTS.md                        (AI working rules)
 ├── PACKAGE_SUMMARY.md               (overview)
 ├── pubspec.yaml
 └── README.md
@@ -202,34 +212,19 @@ smart_multi_form_fields/
 
 ---
 
-## Roadmap
+## Release history
 
-| Phase | Milestone | Status                                                 |
-|---|---|--------------------------------------------------------|
-| 1 | Architecture + Text Field | ✅ Complete                                             |
-| 2 | Password Field | ✅ Complete                                             |
-| 3 | Phone Field | ✅ Complete                                             |
-| 4 | OTP Field | ✅ Complete                                              |
-| 5 | Date / Time Picker | ⏳ Next — not started                                              |
-| 6 | Searchable Dropdown | ⏳ Planned                                              |
-| 7 | File / Image Picker | ⏳ Planned                                              |
-| 8 | Theme polish | 🔲 Core already done in Phase 1                        |
-| 9 | Localization | 🔲 Not started — package strings still hardcoded English |
-| 10 | Form-level controller | 🔲 Not started                                         |
+| Config | Introduced |
+| --- | --- |
+| `SmartTextConfig` | 1.0.0 |
+| `SmartPasswordConfig` | 1.1.0 |
+| `SmartPhoneConfig` | 1.2.0 |
+| `SmartOtpConfig` | 1.3.0 |
+| `SmartDateConfig` | 1.4.0 |
 
----
-
-## Dependencies
-
-Phases 1–2 require **no external dependencies** — Flutter built-ins only.
-
-Phase 3 (Phone) adds two dependencies, both MIT-licensed, package-internal only (never exposed to consumers):
-- `intl_phone_field_v2` — country picker UI (maintained fork; the original `intl_phone_field` was showing signs of going unmaintained)
-- `phone_numbers_parser` — real per-country phone number validation
-
-Future phases will add:
-- `intl` (Phase 5 — date formatting)
-- `image_picker` + `file_picker` (Phase 7 — file attachments)
+The phone field uses `intl_phone_field_v2` for country selection and
+`phone_numbers_parser` for validation. The Date field uses Flutter Material
+localization. The example app and tests use Flutter's localization SDK package.
 
 ---
 
@@ -327,4 +322,5 @@ flutter run -t example/lib/main.dart
 
 Open **All Demos** from the home screen. The OTP Field demo covers typing,
 paste, manual verification, controller-driven auto-submit, retry, PIN masking,
-focus traversal, and the narrow layout.
+focus traversal, and the narrow layout. The Date demo covers localized typing,
+weekday appointments, and a booking range with a closure date.

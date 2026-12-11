@@ -7,6 +7,7 @@
 // - password    → SmartPasswordConfig     → SmartPasswordFieldImpl
 // - phone       → SmartPhoneConfig        → SmartPhoneFieldImpl
 // - otp         → SmartOtpConfig          → SmartOtpFieldImpl
+// - date        → SmartDateConfig         → SmartDateFieldImpl
 //
 // This enum is the public interface for field type selection.
 // Internally, SmartFormField uses pattern matching on config types.
@@ -60,10 +61,10 @@ enum SmartFieldType {
   /// Use for: SMS OTP, app-generated codes.
   otp,
 
-  // Retain the values exposed in 1.3.0 so exhaustive switches and stored
-  // enum names remain compatible. These values have no public config.
-  /// Reserved field type.
+  /// Single calendar date or inclusive date range.
   date,
+
+  // Keep the reserved values in their original positions for compatibility.
 
   /// Reserved field type.
   dropdown,

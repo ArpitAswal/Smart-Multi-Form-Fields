@@ -1,16 +1,19 @@
 ## 1.4.0
 
-- Added per-config release history and fixed the public README screenshot links.
-- Removed scaffolding for fields without a released config. Existing `SmartFieldType` values remain available for compatibility.
+### Added
 
-- Kept invalid controller-supplied OTP values in the segmented layout, with scrollable extra cells. Simplified the demo to show a simulated SMS autofill and verification flow.
-
-- Changed password strength scoring to count character categories after the minimum length is met. Weak, Fair, Strong, and Very Strong now fill one, two, three, and four segments. Empty fields have no filled segments. This changes the default rating and `PasswordStrength.filledSegments` values for Weak and Fair.
-
+- Introduced `SmartDateConfig` for single dates and `SmartDateConfig.range()` for inclusive date ranges. Both support Material pickers, date bounds, typed callbacks and validators, custom display formatting, and optional clearing.
+- Date ranges reject a selection if any day in the range is unavailable, including days between valid endpoints.
+- Single-date entry can insert slashes in month-first and day-first locales. Editing a date segment preserves the other segments and the cursor.
+- Added the date of birth field to the registration example and a dedicated Date demo covering office visits and booking ranges.
 - Added `SmartOtpConfig.pin()` with four masked digits and SMS autofill off by default.
-- Unified OTP keyboard and automatic submission behind validation. Controller assignments must pass digit and length checks, selection changes leave callbacks alone, and replacing a full code can trigger a new completion.
-- Reject invalid or overlong paste as one edit. Use one accessible editor and fall back to a standard text input when boxes would be too small.
-- Expanded the OTP demo with manual verification, rejection and retry, simulated autofill, PIN masking, focus traversal, and narrow layouts.
+
+### Fixed and improved
+
+- OTP keyboard and automatic submission share validation. New complete codes can trigger completion after replacement, and selection changes leave callbacks alone.
+- Invalid or oversized OTP pastes are rejected as a whole. Invalid controller values retain the segmented layout, with scrollable extra cells. Narrow layouts use a standard input.
+- Password strength now progresses through all four segments. `abcdefgh1` scores Fair, and the public `PasswordStrength.filledSegments` values for Weak and Fair are now 1 and 2.
+- Updated the README with each config's introduction version and matching screenshots for Text, Password, Phone, OTP, and Date.
 
 ## 1.3.0
 
@@ -18,7 +21,7 @@
 
 **OTP / PIN Field (`SmartOtpConfig` / `SmartOtpFieldImpl`)**
 - Segmented box UI (default 6 boxes, configurable via `length`) backed by a single hidden `TextField` — no third-party dependency needed
-- Native SMS/platform autofill via `AutofillHints.oneTimeCode` (`enableSmsAutofill`, default on) — works out-of-the-box on iOS; Android UX varies by OEM autofill service but uses the same standard hint
+- Native SMS/platform autofill via `AutofillHints.oneTimeCode` (`enableSmsAutofill`, default on) — suggestions are provided by the device’s autofill service
 - **Zero-touch background SMS interception support**: because the field still accepts an external `TextEditingController`, an app that reads incoming SMS itself (e.g. via the Android SMS Retriever API) can simply assign `controller.text = code` — the boxes update and `autoSubmit` fires automatically, with no special wiring required on the package's side
 - `obscureText` + `obscuringCharacter` — mask entered digits like a PIN (e.g. `'*'` instead of showing the digit)
 - `autoSubmit` — optionally treat "code complete" the same as "user pressed submit," auto-dismissing the keyboard and firing `onSubmitted`
@@ -27,7 +30,7 @@
 - Per-field box color overrides (`enabledBorderColor`, `focusedBorderColor`, `errorBorderColor`) on top of the same field → app theme → package default resolution used everywhere else in the package
 - Custom animated cursor drawn natively inside the active box (not the OS's own text cursor, which is fully suppressed to avoid a stray blinking line floating between boxes)
 
-### Fixed (found during implementation, before any public testing)
+### Fixed
 - Hardcoded input to digits-only (`TextInputType.number` + digit-only input formatter) — an alphanumeric OTP keyboard option was considered and dropped, since real-world OTP/PIN codes are numeric and offering the toggle only invited inconsistent formatting
 - Removed `hint`/`hintStyle` from `SmartOtpConfig` — a single placeholder string has no sensible place to render across multiple separate boxes
 - Removed the default global `InputDecorationTheme` border from wrapping the whole boxes row (the app's shared text-field border was being drawn around the entire OTP group in addition to each box's own border) — the hidden field now explicitly uses `InputBorder.none`
@@ -79,10 +82,7 @@
 
 ## 1.0.0
 
-Initial release — **Text field only**. Password, Phone, OTP, Date, Dropdown, and
-File field types exist internally as part of the sealed configuration hierarchy
-(required for the type-safe dispatcher to compile) but are not part of the public
-API surface in this release and will ship in their own future versions.
+Introduced `SmartTextConfig` as the first stable field configuration.
 
 ### Added
 
@@ -127,5 +127,5 @@ API surface in this release and will ship in their own future versions.
 
 ### Known Limitations
 
-- Validation-message strings, tooltips, and strength-meter labels are hardcoded English — localization support is planned but not yet implemented
-- No form-level controller yet (each field needs its own `GlobalKey` for programmatic access; there is no aggregator for validate-all/get-all-values across multiple fields)
+- Built-in validation messages, tooltips, and strength labels were provided in English.
+- Programmatic validation and value access are available per field through a `GlobalKey`.

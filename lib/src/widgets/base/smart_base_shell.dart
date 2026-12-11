@@ -62,7 +62,7 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
   bool get wantKeepAlive => true;
 
   /// The current validation error message, or null if valid.
-  /// Updated by [_runValidation] and consumed by [_buildErrorText].
+  /// Updated by [validateValue] and consumed by [buildSupportingText].
   /// Can be set externally via [setError].
   String? _errorText;
 
@@ -130,7 +130,8 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
   /// - Updates [_errorText] via setState
   ///
   /// Returns null if all validators pass, or first error message.
-  String? _runValidation(String? value) {
+  @protected
+  String? validateValue(String? value) {
     // Auto-trim if configured
     final valueToValidate = widget.config.autoTrim ? value?.trim() : value;
 
@@ -190,7 +191,7 @@ abstract class SmartBaseShellState<T extends SmartBaseShell> extends State<T>
   ///   // Field is valid, proceed with submission
   /// }
   /// ```
-  String? validate() => _runValidation(_controller.text);
+  String? validate() => validateValue(_controller.text);
 
   /// Resets the field to empty, valid state.
   ///

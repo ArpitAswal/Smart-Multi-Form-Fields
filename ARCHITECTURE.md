@@ -94,6 +94,7 @@ SmartFieldConfig (sealed base)
 ├── SmartPasswordConfig
 ├── SmartPhoneConfig
 ├── SmartOtpConfig
+└── SmartDateConfig
 ```
 
 Each config class is `final` (cannot be subclassed further) and contains ONLY properties relevant to that field type.
@@ -144,7 +145,8 @@ SmartFormField (stateless dispatcher)
     ├→ SmartTextConfig → SmartTextFieldImpl
     ├→ SmartPasswordConfig → SmartPasswordFieldImpl
     ├→ SmartPhoneConfig → SmartPhoneFieldImpl
-    └→ ... etc
+    ├→ SmartOtpConfig → SmartOtpFieldImpl
+    └→ SmartDateConfig → SmartDateFieldImpl
 ```
 
 **Key Code:**
@@ -235,6 +237,25 @@ validation and focus rules as auto-submit. An opt-in shell lifecycle path lets
 the OTP field rebind a replacement controller or focus node while keeping
 caller-owned objects alive.
 
+### Date and date range fields
+
+`SmartDateConfig` and `SmartDateConfig.range()` share a renderer. It stores
+the selection as a typed calendar day or range. The shell validates its
+serialized value through the same required and custom validation pipeline
+used by other fields. The locale or display formatter only affects the
+visible text.
+
+The Material picker receives the configured bounds and availability rule.
+Range validation checks every calendar day in the interval, including the
+endpoints. The renderer checks the result again before committing it, since
+the app may change availability while the dialog is open. A dialog result is
+ignored if the field has since been reset, disabled, or changed to another mode.
+
+Opt-in formatted single-date entry uses the app's compact Material date
+pattern to select month-first or day-first order. It inserts separators
+before passing the completed date to Material localization for parsing.
+The dialog shares the same calendar bounds and availability rules.
+
 ---
 
 ## Folder Structure
@@ -243,7 +264,7 @@ caller-owned objects alive.
 smart_form_field/
 │
 ├── lib/
-│   ├── smart_form_field.dart        ← BARREL EXPORT (only public surface)
+│   ├── smart_multi_form_fields.dart ← BARREL EXPORT (only public surface)
 │   │
 │   └── src/ (package-internal, not exported)
 │       │
@@ -263,6 +284,7 @@ smart_form_field/
 │       │   ├── smart_password_config.dart
 │       │   ├── smart_phone_config.dart
 │       │   ├── smart_otp_config.dart
+│       │   └── smart_date_config.dart
 │       │
 │       ├── widgets/
 │       │   ├── smart_form_field.dart          (the dispatcher)
@@ -273,6 +295,7 @@ smart_form_field/
 │       │       ├── smart_password_field_impl.dart
 │       │       ├── smart_phone_field_impl.dart
 │       │       ├── smart_otp_field_impl.dart
+│       │       └── smart_date_field_impl.dart
 │       │
 │       └── formatters/                        (TextInputFormatters)
 │           ├── capitalize_formatter.dart
@@ -287,10 +310,9 @@ smart_form_field/
 │           ├── password_demo_screen.dart
 │           ├── phone_demo_screen.dart
 │           ├── otp_demo_screen.dart
+│           └── date_demo_screen.dart
 │
-├── PROGRESS.md                      (tracking document)
 ├── ARCHITECTURE.md                  (this file)
-├── AGENTS.md                        (AI working rules)
 ├── APP_SUMMARY.md                   (overview)
 ├── pubspec.yaml
 └── README.md
@@ -300,14 +322,14 @@ smart_form_field/
 
 | Folder | Purpose |
 |---|---|
-| `core/enums/` | SmartFieldType enum (4 implemented types) |
+| `core/enums/` | SmartFieldType enum (5 implemented types) |
 | `core/constants/` | All magic values (k-prefix convention) |
 | `core/extensions/` | String validation helpers |
 | `core/utils/` | Shared validators (SmartValidators) |
-| `config/` | Sealed config hierarchy (4 classes) |
+| `config/` | Sealed config hierarchy (5 configurations) |
 | `widgets/` | Dispatcher + base + implementations |
 | `widgets/base/` | SmartBaseShell (template method base) |
-| `widgets/fields/` | 4 field implementations |
+| `widgets/fields/` | 5 field implementations |
 | `formatters/` | TextInputFormatter subclasses |
 
 ---
@@ -519,7 +541,7 @@ faster one can silently overwrite correct results with stale ones.
    };
    ```
 
-4. **Update barrel export** (`lib/smart_form_field.dart`)
+4. **Update barrel export** (`lib/smart_multi_form_fields.dart`)
    ```dart
    export 'src/config/smart_xxx_config.dart' show SmartXxxConfig;
    ```
@@ -674,7 +696,7 @@ SmartFormField(config: SmartFieldConfig) // ← abstract
    - Direct method calls
 
 2. **Const constructors**
-   - Where possible (configs, stubs)
+   - Where supported by the widget or config
    - Saves widget allocation overhead
 
 3. **LazyInitialization**
@@ -685,36 +707,12 @@ SmartFormField(config: SmartFieldConfig) // ← abstract
    - Only update necessary parts
    - Not rebuilding entire field on every character
 
-### Future Optimizations (Post-Phase 1)
-
-- Debounce validation for async validators
-- Memoize regex patterns in validators
-- Consider Provider/Riverpod for complex forms
-
----
-
 ## Testing Strategy
 
-### Unit Tests (Planned)
-
-- Validator functions (SmartValidators)
-- String extensions (validation helpers)
-- Formatters (CapitalizeFormatter, DigitOnlyFormatter)
-
-### Widget Tests (Planned)
-
-- Text field rendering
-- Validation on blur
-- Callbacks firing
-- Focus traversal
-- Character counter updates
-
-### Integration Tests (Planned)
-
-- Complete form submission
-- Multi-field validation
-- Dark/light theme switching
-- Navigation between demo screens
+Run `flutter test` for unit and widget coverage. The suite covers field rendering,
+password scoring, OTP paste and submission, and date and range selection. Date
+regressions include locale-specific input, cursor placement, cancellation,
+clearing, and blocked interior days.
 
 ---
 
@@ -736,39 +734,3 @@ SmartFormField(config: SmartFieldConfig) // ← abstract
    - Disposed on widget teardown
 
 ---
-
-## Future Enhancements (Phases 8-10)
-
-### Phase 8: Theme System
-- SmartFormTheme extension
-- Per-field theme overrides
-- Global theme defaults
-
-### Phase 9: Form Controller
-- Centralized form validation
-- Multi-field serialization
-- Undo/redo support
-- Form state persistence
-
-### Phase 10: Pub.dev Preparation
-- Comprehensive README
-- CHANGELOG
-- Code examples
-- Video tutorials
-- Migration guides
-
----
-
-## Conclusion
-
-The smart_form_field architecture is:
-
-- ✅ **Scalable:** New field types add ~50 lines of code
-- ✅ **Maintainable:** SOLID principles throughout
-- ✅ **Type-safe:** Sealed classes prevent misuse
-- ✅ **Testable:** Separation of concerns enables unit testing
-- ✅ **Extensible:** New validators, formatters, theme overrides
-- ✅ **Documented:** Every class, method, parameter explained
-- ✅ **Production-ready:** Error handling, edge cases covered
-
-The foundation is solid. Phases 2-10 are straightforward to implement following the established patterns.

@@ -1,19 +1,16 @@
-# Smart Multi Form Fields roadmap
+# Smart Multi Form Fields 1.4.0 scope
 
-Provide one Flutter widget for common form inputs, with typed configurations,
-consistent validation and theming, and a runnable example for each field.
+The package provides one widget for five field configurations. Each field
+has a dedicated screen under **All Demos**.
 
-| Milestone | Status |
-| --- | --- |
-| Text, Password, and Phone | Implemented |
-| Numeric OTP and PIN | Implemented on the OTP branch. This change adds PIN defaults, validates both submission paths, and covers accessible input and retry flows. |
-| Date and time, searchable Dropdown, and File or Image | Planned. The local checkout contains scaffolding. |
-| Localization and form-wide coordination | Backlog |
+| Config | Introduced | Capabilities |
+| --- | --- | --- |
+| `SmartTextConfig` | 1.0.0 | Formatting, validation, and debounced search |
+| `SmartPasswordConfig` | 1.1.0 | Visibility, strength, and confirmation |
+| `SmartPhoneConfig` | 1.2.0 | Country selection, validation, and E.164 output |
+| `SmartOtpConfig` | 1.3.0 | OTP and PIN entry, paste, autofill suggestions, and auto-submit |
+| `SmartDateConfig` | 1.4.0 | Single dates, inclusive ranges, and locale-aware date entry |
 
-The package targets Android and iOS. The app owns code verification, expiration
-and resend. Automatic SMS suggestions depend on the system autofill service.
-Alphanumeric code entry is outside the current OTP scope.
-
-See [PROGRESS.md](PROGRESS.md) for the phase checklist and [ARCHITECTURE.md](ARCHITECTURE.md)
-for implementation patterns. Run the package tests and exercise the field demos
-when reviewing a field for release.
+Run `flutter analyze`, `flutter test`, and `dart pub publish --dry-run`
+when validating the package. See [ARCHITECTURE.md](ARCHITECTURE.md) for field
+implementation patterns and [app_flow.md](app_flow.md) for the demo paths.

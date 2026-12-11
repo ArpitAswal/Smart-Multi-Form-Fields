@@ -14,6 +14,7 @@
 // - No duplicated logic across field types
 
 import 'package:flutter/material.dart';
+import 'fields/smart_date_field_impl.dart';
 import 'fields/smart_text_field_impl.dart';
 import 'fields/smart_password_field_impl.dart';
 import 'fields/smart_phone_field_impl.dart';
@@ -112,6 +113,7 @@ class SmartFormField extends StatelessWidget {
   /// - SmartPasswordConfig for password (Phase 2)
   /// - SmartPhoneConfig for phone (Phase 3)
   /// - SmartOtpConfig for OTP (Phase 4)
+  /// - SmartDateConfig for dates and date ranges (Phase 5)
   final SmartFieldConfig config;
 
   /// The key that is forwarded to the concrete implementation widget.
@@ -140,6 +142,8 @@ class SmartFormField extends StatelessWidget {
 
       // PHASE 4 - Implemented
       final SmartOtpConfig c => SmartOtpFieldImpl(key: _innerKey, config: c),
+
+      final SmartDateConfig c => SmartDateFieldImpl(key: _innerKey, config: c),
     };
   }
 }
