@@ -69,7 +69,7 @@ import 'package:smart_multi_form_fields/smart_multi_form_fields.dart';
 
 | Basic Text & Email Validation | Bio Multiline & Character Counter |
 |:---:|:---:|
-| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_text_email_validation.png" alt="Text Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/text_multiline_character_counter.png" alt="Text Field Demo 2" width="300"> |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/basic_text_email_validation.png" alt="Text Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/text_multiline_character_counter.png" alt="Text Field Demo 2" width="300"> |
 
 #### 1. Basic Text Input & Validation
 
@@ -196,7 +196,7 @@ void onSubmit() {
 
 | Strength Meter & Custom Policy | Custom Validators & Live Values Card |
 |:---:|:---:|
-| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/strength_meter.png" alt="Password Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_password_validators.png" alt="Password Field Demo 2" width="300"> |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/strength_meter.png" alt="Password Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/custom_password_validators.png" alt="Password Field Demo 2" width="300"> |
 
 #### 1. Password with Strength Meter
 
@@ -307,7 +307,7 @@ SmartFormField(
 
 | Phone Field Implementation | Validation & Selection |
 |:---:|:---:|
-| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/phone_field.png" alt="Phone Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/custom_flag_phone.png" alt="Phone Field Demo 2" width="300"> |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/phone_field.png" alt="Phone Field Demo 1" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/custom_flag_phone.png" alt="Phone Field Demo 2" width="300"> |
 
 #### 1. Basic Phone Field
 
@@ -357,7 +357,7 @@ final phone = _phoneKey.currentState?.value;
 
 | Manual OTP verification | Simulated autofill and auto-submit |
 |:---:|:---:|
-| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/basic_otp_code.png" alt="Manual OTP verification" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/autofill_code.png" alt="Simulated autofill and auto-submit" width="300"> |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/basic_otp_code.png" alt="Manual OTP verification" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/autofill_code.png" alt="Simulated autofill and auto-submit" width="300"> |
 
 Open **All Demos → OTP Field** in the [example app](example/lib/screens/otp_demo_screen.dart)
 to try manual verification, a rejected code and retry, simulated autofill, a
@@ -464,7 +464,7 @@ SmartFormField(
 
 | Date field and selected range | Range picker |
 |:---:|:---:|
-| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_field_demo.png" alt="Date field and selected range" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/otp_field_branch/assets/date_range_picker.png" alt="Range picker" width="300"> |
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/date_field_demo.png" alt="Date field and selected range" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/date_range_picker.png" alt="Range picker" width="300"> |
 
 #### 1. Select a single date within bounds
 
@@ -724,7 +724,7 @@ configs and renderers are under `lib/src/`, and dedicated demos live under
 `example/lib/screens/`. To build the example for Android, run
 `flutter build apk -t example/lib/main.dart` from the repository root. For a package release, run
 `dart pub publish --dry-run` from the repository root before publishing.
-See [ARCHITECTURE.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/otp_field_branch/ARCHITECTURE.md) and [agent.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/otp_field_branch/agent.md) for conventions.
+See [ARCHITECTURE.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/main/ARCHITECTURE.md) and [agent.md](https://github.com/ArpitAswal/Smart-Multi-Form-Fields/blob/main/agent.md) for conventions.
 
 ## 🤝 Community, Feedback & Contributing
 
