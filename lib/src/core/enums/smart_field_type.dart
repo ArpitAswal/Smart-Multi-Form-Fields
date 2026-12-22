@@ -64,6 +64,9 @@ enum SmartFieldType {
   /// Single calendar date or inclusive date range.
   date,
 
+  /// A single typed selection from local or remote options.
+  select,
+
   // Keep the reserved values in their original positions for compatibility.
 
   /// Reserved field type.

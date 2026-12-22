@@ -1,6 +1,6 @@
 name: smart_multi_form_fields
-description: "A single, production-grade Flutter form field widget rendering text, password, phone, OTP, and date inputs via sealed configurations."
-version: 1.4.0
+description: "A Flutter form field widget for text, password, phone, OTP, date, and selection inputs using typed configurations."
+version: 1.5.0
 repository: https://github.com/ArpitAswal/Smart-Multi-Form-Fields
 
 platforms:

@@ -3,7 +3,7 @@
 ## What Is This?
 
 `smart_multi_form_fields` provides a Material form widget for text, password,
-international phone numbers, OTP and PIN codes, and dates. Developers pass a
+international phone numbers, OTP and PIN codes, dates, and typed selection. Developers pass a
 concrete `SmartFieldConfig` to `SmartFormField`. The sealed configuration
 hierarchy lets Dart check dispatcher coverage at compile time. A shared
 field shell coordinates labels, focus, validation, error presentation, and
@@ -13,7 +13,7 @@ programmatic access.
 
 ## The Problem It Solves
 
-Most Flutter apps contain 10–20 forms. Without a package like this, teams typically:
+Flutter applications often need consistent input behavior across forms. Teams may:
 
 1. **Copy-paste `TextFormField` logic** across every screen — leading to inconsistent
    validation, different error styles, and duplicated keyboard/focus handling.
@@ -24,7 +24,7 @@ Most Flutter apps contain 10–20 forms. Without a package like this, teams typi
 3. **Mix third-party packages** per input type — causing dependency conflicts,
    inconsistent UX, and large `pubspec.yaml` bloat.
 
-`smart_multi_form_fields` replaces all of that with a single, consistent API.
+`smart_multi_form_fields` provides a shared API for these field types.
 
 ---
 
@@ -41,8 +41,8 @@ makes IDEs unusable and allows silent misconfiguration.
 
 ### Template Method Base Shell
 `SmartBaseShell` renders label + error/helper text for every field type exactly once.
-Subclasses override a single method (`buildFieldWidget`) to provide their specific
-input widget. This guarantees visual consistency with zero duplication.
+Subclasses provide the input with `buildFieldWidget` and may override state or
+validation hooks. The shell provides a shared frame for labels and errors.
 
 ### Single Public Widget
 Applications import the package entry point for `SmartFormField` and its
@@ -50,7 +50,7 @@ configs. The widget dispatches to a renderer based on the config's type.
 
 ---
 
-## Key Features (Text, Password, Phone, OTP, and Date)
+## Key Features (Text, Password, Phone, OTP, Date, and Select)
 
 ### Text Field (`SmartTextConfig`)
 
@@ -202,66 +202,55 @@ time-zone requirements.
 
 ---
 
-## Architecture at a Glance
+### Select Field (`SmartSelectConfig<T>`)
 
+`SmartSelectConfig<T>` provides typed single selection from local items, remote
+search results, and app-supplied recent items in version 1.5.0.
+
+| Feature | Details |
+|---|---|
+| Typed selection | `itemLabel` displays an item and `itemId` supplies the stable form value. `onSelected` and `SmartSelectController<T>` expose the typed object. |
+| Local search | `items` are filtered by label. `isCaseSensitive` controls local filtering and exact typed matching. |
+| Remote search | `search`, `debounce`, and `minQueryLength` manage app-provided asynchronous results. Stale responses are ignored. |
+| Combined results | Matching local items and remote results merge by ID. Local items take precedence when IDs repeat. |
+| Recent items | `recentItems` are supplied and persisted by the app. They appear first when the menu opens with an empty query. |
+| Selection validation | A unique, enabled exact typed label can resolve to an option. Unknown text fails validation. Initial and controlled values must match an available enabled item by ID. |
+| Custom rules and rows | `isItemEnabled`, `selectionValidator`, and `itemBuilder` control availability, business validation, and suggestion appearance. |
+| Controlled choice | `searchable: false` prevents typing. `initialSelection` or a caller-owned `selectionController` supplies a value. |
+| Presentation | The arrow toggles the options; `showClearButton` controls clearing. `menuSpacing` sets the panel gap and defaults to 4 logical pixels. |
+| Search states | The field displays loading, empty, and retryable error states. The host owns network requests and history. |
+
+A local country selection returns a stable code while displaying the country
+name. Validation and value access use the common field state.
+
+```dart
+final countryKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: countryKey,
+  config: SmartSelectConfig<String>(
+    label: 'Country',
+    isRequired: true,
+    items: const ['India', 'Japan'],
+    itemId: (country) => country == 'India' ? 'IN' : 'JP',
+    itemLabel: (country) => country,
+  ),
+)
 ```
-smart_multi_form_fields/
-│
-├── lib/
-│   ├── smart_multi_form_fields.dart        ← BARREL EXPORT (only public surface)
-│   │
-│   └── src/ (package-internal, not exported)
-│       │
-│       ├── core/
-│       │   ├── enums/
-│       │   │   └── smart_field_type.dart
-│       │   ├── constants/
-│       │   │   └── smart_constants.dart       (k-prefixed constants only)
-│       │   ├── extensions/
-│       │   │   └── string_extensions.dart     (.isValidEmail, .isNumeric, etc)
-│       │   └── utils/
-│       │       └── validators.dart            (SmartValidators utility)
-│       │
-│       ├── config/                            (SEALED HIERARCHY)
-│       │   ├── smart_field_config.dart        (sealed base)
-│       │   ├── smart_text_config.dart
-│       │   ├── smart_password_config.dart
-│       │   ├── smart_phone_config.dart
-│       │   ├── smart_otp_config.dart
-│       │   └── smart_date_config.dart
-│       │
-│       ├── widgets/
-│       │   ├── smart_form_field.dart          (the dispatcher)
-│       │   ├── base/
-│       │   │   ├── smart_base_shell.dart      (template method base)
-│       │   │   └── smart_strength_meter.dart  (animated strength bar)
-│       │   └── fields/                        (implementations)
-│       │       ├── smart_text_field_impl.dart
-│       │       ├── smart_password_field_impl.dart
-│       │       ├── smart_phone_field_impl.dart
-│       │       ├── smart_otp_field_impl.dart
-│       │       └── smart_date_field_impl.dart
-│       │
-│       └── formatters/                        (TextInputFormatters)
-│           ├── capitalize_formatter.dart
-│           └── digit_only_formatter.dart
-│
-├── example/
-│   └── lib/
-│       ├── main.dart
-│       └── screens/
-│           ├── home_screen.dart
-│           ├── text_demo_screen.dart
-│           ├── password_demo_screen.dart
-│           ├── phone_demo_screen.dart
-│           ├── otp_demo_screen.dart
-│           └── date_demo_screen.dart
-│
-├── ARCHITECTURE.md                  (design principles & rules)
-├── PACKAGE_SUMMARY.md               (overview)
-├── pubspec.yaml
-└── README.md
-```
+
+For remote-only search, pass an empty `items` list and provide `search`. For a
+known remote initial value, supply its item in `items` or `recentItems` so it
+can be validated. The [Select demo](example/lib/screens/select_demo_screen.dart)
+shows local, remote, and combined search, focus and styles, and controlled
+selection. Detailed properties and limitations are in [README.md](README.md).
+
+---
+
+## Architecture at a glance
+
+The public widget dispatches sealed configurations to field renderers that
+share a common shell. See [ARCHITECTURE.md](ARCHITECTURE.md) for the source
+structure, dependencies, and design decisions.
 
 ---
 
@@ -274,6 +263,7 @@ smart_multi_form_fields/
 | `SmartPhoneConfig` | 1.2.0 |
 | `SmartOtpConfig` | 1.3.0 |
 | `SmartDateConfig` | 1.4.0 |
+| `SmartSelectConfig<T>` | 1.5.0 |
 
 The phone field uses `intl_phone_field_v2` for country selection and
 `phone_numbers_parser` for validation. The Date field uses Flutter Material

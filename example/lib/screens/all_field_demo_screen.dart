@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'date_demo_screen.dart';
+import 'select_demo_screen.dart';
 import 'otp_demo_screen.dart';
 import 'password_demo_screen.dart';
 import 'phone_demo_screen.dart';
@@ -88,6 +89,14 @@ class AllFieldsDemoScreen extends StatelessWidget {
             status: '✅ Complete',
             statusColor: Colors.green,
             onTap: () => _navigateTo(context, const DateDemoScreen()),
+          ),
+          const SizedBox(height: 12),
+          _DemoCard(
+            title: 'Select Field',
+            subtitle: 'Static, remote, and recent suggestions',
+            status: '✅ Complete',
+            statusColor: Colors.green,
+            onTap: () => _navigateTo(context, const SelectDemoScreen()),
           ),
           const SizedBox(height: 32),
         ],

@@ -144,6 +144,7 @@ class SmartFormField extends StatelessWidget {
       final SmartOtpConfig c => SmartOtpFieldImpl(key: _innerKey, config: c),
 
       final SmartDateConfig c => SmartDateFieldImpl(key: _innerKey, config: c),
+      final SmartSelectConfig c => c.buildField(_innerKey),
     };
   }
 }

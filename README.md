@@ -9,7 +9,7 @@ presentation.
 
 The package provides text input with debounced search, password strength and
 confirmation, country-aware phone validation with E.164 output, segmented
-OTP and PIN input, and calendar date and range selection. Fields integrate
+OTP and PIN input, calendar date and range selection, and typed option selection. Fields integrate
 with the app's Material theme and expose a common API for reading, validating,
 and resetting values.
 
@@ -24,6 +24,7 @@ and resetting values.
 | Phone | `SmartPhoneConfig` | 1.2.0 | Complete |
 | OTP / PIN | `SmartOtpConfig` | 1.3.0 | Improved in 1.4.0 |
 | Date and date range | `SmartDateConfig` | 1.4.0 | Complete |
+| Selection and suggestions | `SmartSelectConfig<T>` | 1.5.0 | Complete |
 
 ---
 
@@ -43,6 +44,7 @@ and resetting values.
 - 🔑 **Programmatic Control**: Validate, reset, read values via `GlobalKey<SmartBaseShellState>`.
 - 🔢 **OTP / PIN Field**: Numeric codes with paste, platform autofill suggestions, a masked PIN preset, adaptive layout, and validated auto-submit. The OTP field adds no dependencies.
 - 📅 **Date Field**: Single dates and inclusive ranges with Material pickers, date bounds, and custom availability rules.
+- 🔎 **Select Field**: Local and asynchronous single selection with typed values, validation, and app-supplied recent items.
 
 ---
 
@@ -50,7 +52,7 @@ and resetting values.
 
 ```yaml
 dependencies:
-  smart_multi_form_fields: ^1.4.0
+  smart_multi_form_fields: ^1.5.0
 ```
 
 ---
@@ -596,6 +598,164 @@ The year, month, and day represent a calendar date without a time or time
 zone. Open **All Demos → Date Field** to try a birthday, a weekday visit, and
 a booking range.
 
+---
+
+### Section 6: Selection and suggestions (`SmartSelectConfig<T>`)
+
+`SmartSelectConfig<T>` is included in version 1.5.0.
+
+#### SmartSelectField Previews
+
+| Local country options | Remote product suggestions |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/select_local_search.png" alt="Local country options in the Select demo" width="300"> | <img src="https://raw.githubusercontent.com/ArpitAswal/Smart-Multi-Form-Fields/main/assets/select_remote_search.png" alt="Remote product suggestions in the Select demo" width="300"> |
+
+- Select one typed option from local items or asynchronous search results.
+- Filter labels, control letter case, and accept an exact typed label on blur or validation.
+- Show app-supplied recent items, disabled choices, and custom option rows.
+- Validate the selected object and read its stable ID through the shared field state.
+- Control the selection, clear action, and spacing above the options panel.
+- Show loading, empty, and retryable error states for asynchronous search.
+
+#### 1. Filter and select a local option
+
+```dart
+final countryKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: countryKey,
+  config: SmartSelectConfig<String>(
+    label: 'Country',
+    isRequired: true,
+    items: const ['India', 'Japan', 'Canada'],
+    itemId: (country) => {'India': 'IN', 'Japan': 'JP', 'Canada': 'CA'}[country]!,
+    itemLabel: (country) => country,
+    isItemEnabled: (country) => country != 'Canada',
+    validateMode: AutovalidateMode.onUserInteraction,
+  ),
+)
+```
+
+Typing `India` selects it on blur or validation. Partial or altered labels do
+not select it. `isCaseSensitive` defaults to `false`. The field's `value` is
+`IN` after India is selected. Canada appears disabled in this example.
+
+#### 2. Search remote and local options
+
+```dart
+SmartFormField(
+  config: SmartSelectConfig<Product>(
+    label: 'Product',
+    items: cachedProducts, // Use an empty list for remote-only search.
+    recentItems: recentProducts, // Maintained by the application.
+    itemId: (product) => product.id,
+    itemLabel: (product) => product.name,
+    search: (query) => productRepository.search(query),
+    minQueryLength: 2,
+    debounce: const Duration(milliseconds: 300),
+    onSelected: (product) {
+      // Update app state or history when product is non-null.
+    },
+  ),
+)
+```
+
+The host supplies `Product`, `cachedProducts`, `recentProducts`, and
+`productRepository`. The callback must return `Future<List<Product>>`.
+The search query is trimmed before filtering and dispatch; `search` is not
+called for an empty query, even with `minQueryLength: 0`. Matching local items
+appear while the request is pending. Successful results merge by ID. A failed
+request shows an error and retry row, replacing the visible local results.
+
+#### 3. Control a selection from app state
+
+```dart
+final shipping = SmartSelectController<String>('Standard');
+
+SmartFormField(
+  config: SmartSelectConfig<String>(
+    label: 'Delivery',
+    searchable: false,
+    items: const ['Standard', 'Express'],
+    itemId: (item) => item.toLowerCase(),
+    itemLabel: (item) => item,
+    selectionController: shipping,
+  ),
+)
+
+// In an event handler:
+shipping.value = 'Express';
+```
+
+The read-only editor opens the options list. The host owns and disposes the
+controller. An initial or controller-supplied selection must match an enabled
+available item by ID when validated. `reset()` clears the selection.
+
+#### 4. Customize matching, rows, and validation
+
+```dart
+SmartFormField(
+  config: SmartSelectConfig<String>(
+    label: 'Access role',
+    items: const ['Admin', 'Guest'],
+    itemId: (role) => role.toLowerCase(),
+    itemLabel: (role) => role,
+    isCaseSensitive: true,
+    showClearButton: false,
+    menuSpacing: 8,
+    itemBuilder: (context, role) => Text(role),
+    selectionValidator: (role) =>
+        role == 'Guest' ? 'Guest access is unavailable' : null,
+  ),
+)
+```
+
+`Admin` matches the option and `admin` does not when case sensitivity is on.
+The custom validator runs after selection checks. The menu follows the field
+width, and `menuSpacing` sets the gap above it in logical pixels.
+
+#### 5. Validate and read the selected ID
+
+```dart
+final state = countryKey.currentState;
+if (state != null && state.validate() == null) {
+  final countryId = state.value; // e.g. IN
+  // Submit countryId to your app.
+}
+```
+
+Tap the arrow to open or close suggestions. Tapping the editor preserves the
+selection; editing or clearing it removes the selection. Clearing an open field
+restores empty-query suggestions. Pending results are discarded when the menu
+closes or an option is selected. Open **All Demos → Select Field** for local,
+remote, and combined search, recent items, styling, focus, and validation. The
+[Select demo source](example/lib/screens/select_demo_screen.dart) also shows
+how to trigger the loading, empty, and error states.
+
+#### Limitations
+
+- Selection is single-valued. Free text and multiple selections are not
+  supported. Partial, altered, and unknown labels fail validation even when
+  the field is optional. Exact matching uses available local, recent, and last
+  loaded remote items; it does not wait for an in-flight request.
+- `isCaseSensitive` affects local filtering and typed exact matching. The
+  application's `search` callback controls how the remote source matches text.
+  Filtering trims the query, but exact typed selection compares the full text,
+  including surrounding spaces.
+- All selections, including initial and controller-supplied values, must match
+  an enabled item by ID in `items`, `recentItems`, or the current loaded search
+  results when validated. Supply a known remote selection in `recentItems` or
+  `items` until it is loaded. The field cannot verify remote membership itself.
+  An invalid supplied value remains visible and readable, so check `validate()`
+  before submitting it.
+- `initialSelection` populates the field but does not populate a null
+  `selectionController`. Initialize the controller with a value when the app
+  needs it populated from the start. `reset()` clears the selection rather
+  than restoring `initialSelection`.
+- Suggestions render within the form layout below the input. Their height is
+  capped at 320 logical pixels and larger lists scroll. The field does not
+  persist recent items or perform network requests by itself.
+
 ## `SmartTextConfig` Property Reference
 
 | Property | Type | Description |
@@ -704,6 +864,41 @@ a booking range.
 | `initialEntryMode` | Both | Controls whether the picker opens in calendar or text entry mode. |
 | `autoFormatDateInput` | Date | Inserts slashes as users type in supported locales. Defaults to `false`. |
 | `showClearButton` | Both | Shows a clear action when the field has a selection. |
+
+---
+
+## `SmartSelectConfig<T>` Property Reference
+
+| Property | Type | Description |
+|---|---|---|
+| `items` | `List<T>` | Provide local options. An empty list is suitable for remote-only search. |
+| `recentItems` | `List<T>` | Provide app-owned history shown first when the menu opens with an empty query. It does not preselect a value. |
+| `search` | `Future<List<T>> Function(String)?` | Return remote suggestions for a query. The field merges them with matching local items and ignores stale responses. |
+| `searchable` | `bool` | Set to `false` for a read-only choice field that requires picking an option. Defaults to `true`. |
+| `minQueryLength` | `int` | Set the number of characters required before `search` runs for a non-empty query. Local filtering still works. Defaults to 1. |
+| `debounce` | `Duration` | Set the wait after typing before `search` runs. Defaults to 300 milliseconds. |
+| `itemId` | `String Function(T)` | Supply a unique, stable value to submit or deduplicate, such as a country code or product ID. Required for every item type. |
+| `itemLabel` | `String Function(T)` | Supply the visible text and the label used for filtering and exact typed selection. |
+| `isCaseSensitive` | `bool` | Set to `true` to distinguish uppercase and lowercase in filtering and exact label matching. The default is `false`. |
+| `isItemEnabled` | `bool Function(T)?` | Show an option that cannot currently be chosen. Return `false` for that option. |
+| `itemBuilder` | `Widget Function(BuildContext, T)?` | Optionally render a custom row. By default the row shows `itemLabel`. |
+| `initialSelection` | `T?` | Provide the initial selected object when the field first appears. A non-null controller value takes precedence; changing `initialSelection` later does not reset the field. |
+| `selectionController` | `SmartSelectController<T>?` | Read or change the selected object from app state. The app owns and disposes the controller. |
+| `selectionValidator` | `FormFieldValidator<T>?` | Apply a business rule to the selected object. Return an error message to reject it or `null` to accept it. It can receive `null` for an empty optional field. |
+| `onSelected` | `ValueChanged<T?>?` | React when a selection changes or is cleared. Receives `null` when cleared. |
+| `showClearButton` | `bool` | Set to `false` to hide the clear icon. Users can still edit the text or choose another option. Defaults to `true`. |
+| `menuSpacing` | `double` | Set the gap between the field and options panel in logical pixels. Defaults to 4. |
+
+The shared properties `label`, `hint`, `helperText`, `isRequired`, `enabled`,
+`validateMode`, and `focusNode` configure the field. Use
+`labelStyle`, `inputStyle`, `hintStyle`, `helperStyle`, and `errorStyle` to
+override the corresponding text styles. The caller owns an external focus node.
+`validateMode` defaults to `AutovalidateMode.disabled`. Set it to `always` to
+validate automatically, or `onUserInteraction` to begin validation after the
+user edits, selects, or clears a value. `validate()` validates explicitly.
+Updating the controller with another object that has the same ID refreshes the
+display and validation state. `onSelected` reports changes in selected ID and
+clearing, so a same-ID controller update does not invoke that callback.
 
 ---
 

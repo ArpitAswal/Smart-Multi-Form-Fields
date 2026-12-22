@@ -1,3 +1,33 @@
+## 1.5.0
+
+### SmartSelectConfig
+
+- Added a generic single-selection field with local filtering, debounced remote
+  suggestions, app-provided recent items, stable IDs, typed selection callbacks
+  and controller, and exact typed-label matching.
+- Added optional case sensitivity, disabled options, custom rows and
+  validation, controlled selection, clear and reset actions, and adjustable
+  spacing between the input and suggestions.
+- Added loading, empty, retryable error, and stale response handling. Matching
+  local options remain visible while remote search is pending. The Select demo
+  covers local, remote, and combined search and integrates with the form demo.
+- Added validation after user interaction and availability checks for initial
+  and controller-supplied selections against enabled items by ID.
+- Closing the menu or selecting an option now invalidates pending search work
+  and clears loading. Clearing an open input reloads empty-query suggestions.
+  Controller updates with the same ID refresh the displayed object and label.
+
+### Known Select limitations
+
+- Only one option may be selected. Arbitrary text is invalid. Exact typed
+  matching uses items already available to the field and does not wait for a
+  pending remote request. The application owns search and recent-item storage.
+- Initial and controller-supplied selections must be in available local, recent,
+  or loaded remote items. Supply known remote values as recent or local items.
+  `initialSelection` does not initialize a null controller. Reset clears the field.
+- Suggestions appear in the form layout and scroll above a 320 logical pixel
+  height. Remote errors replace the displayed local results with a retry row.
+
 ## 1.4.0
 
 ### Added

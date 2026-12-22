@@ -14,7 +14,6 @@ migrate_working_dir/
 
 # Internal documentation
 AGENTS.md
-PROGRESS.md
 
 # IntelliJ related
 *.iml

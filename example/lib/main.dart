@@ -107,6 +107,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
   final _confirmKey = GlobalKey<SmartBaseShellState>();
   final _birthDateKey = GlobalKey<SmartBaseShellState>();
   final _otpKey = GlobalKey<SmartBaseShellState>();
+  final _departmentKey = GlobalKey<SmartBaseShellState>();
 
   final _passwordController = TextEditingController();
 
@@ -126,6 +127,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
     final confirmError = _confirmKey.currentState?.validate();
     final birthDateError = _birthDateKey.currentState?.validate();
     final otpError = _otpKey.currentState?.validate();
+    final departmentError = _departmentKey.currentState?.validate();
 
     if (nameError == null &&
         emailError == null &&
@@ -133,6 +135,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
         passwordError == null &&
         confirmError == null &&
         birthDateError == null &&
+        departmentError == null &&
         otpError == null) {
       setState(() {
         _submittedData =
@@ -140,6 +143,7 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
             'Email: ${_emailKey.currentState?.value}\n'
             'Phone: ${_phoneKey.currentState?.value}\n'
             'Date of birth: ${_birthDateKey.currentState?.value}\n'
+            'Department ID: ${_departmentKey.currentState?.value}\n'
             'Password: ${_passwordKey.currentState?.value}\n'
             'OTP: Format accepted';
       });
@@ -165,7 +169,14 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        // Extra scrollable space lets the department suggestions sit below
+        // the field while the keyboard is visible.
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          MediaQuery.viewInsetsOf(context).bottom > 0 ? 344 : 24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -263,6 +274,23 @@ class _ExampleFormScreenState extends State<ExampleFormScreen> {
                 showClearButton: true,
                 dateFormatter: (context, date) =>
                     MaterialLocalizations.of(context).formatShortDate(date),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // The selected department has a stable ID for submission. The
+            // visible label is only for people choosing from the suggestion list.
+            SmartFormField(
+              key: _departmentKey,
+              config: SmartSelectConfig<String>(
+                label: 'Department',
+                hint: 'Choose a department',
+                isRequired: true,
+                searchable: true,
+                items: const ['Engineering', 'Design', 'Marketing', 'Support'],
+                itemId: (department) => department.toLowerCase(),
+                itemLabel: (department) => department,
               ),
             ),
 

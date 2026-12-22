@@ -16,6 +16,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../widgets/fields/smart_select_field_impl.dart';
 import '../core/enums/password_strength.dart';
 import '../core/enums/smart_field_type.dart';
 
@@ -24,6 +25,7 @@ part 'smart_password_config.dart';
 part 'smart_phone_config.dart';
 part 'smart_otp_config.dart';
 part 'smart_date_config.dart';
+part 'smart_select_config.dart';
 
 /// Base sealed configuration class for all SmartFormField types.
 ///
