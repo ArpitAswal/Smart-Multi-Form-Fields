@@ -372,7 +372,31 @@ SmartFormField(
 // Value is yyyy-MM-dd for single dates, or yyyy-MM-dd/yyyy-MM-dd for ranges:
 final birthDate = _dateKey.currentState?.value; // e.g. "2000-05-14"
 
-// 6. Programmatic Validation on Submit
+// 6. Select Field Example
+final _countryKey = GlobalKey<SmartBaseShellState>();
+
+SmartFormField(
+  key: _countryKey,
+  config: SmartSelectConfig<String>(
+    label: 'Country',
+    hint: 'Choose a country',
+    isRequired: true,
+    items: const ['India', 'Japan'],
+    itemId: (country) => country == 'India' ? 'IN' : 'JP',
+    itemLabel: (country) => country,
+    onSelected: (country) {
+      // Update application state with the selected country.
+    },
+  ),
+);
+
+// Validate before reading the selected ID.
+final countryState = _countryKey.currentState;
+if (countryState != null && countryState.validate() == null) {
+  final countryId = countryState.value; // e.g. "IN"
+}
+
+// 7. Programmatic Validation on Submit
 void _onSubmit() {
   final nameError = _nameKey.currentState?.validate();
   final passwordError = _passwordKey.currentState?.validate();

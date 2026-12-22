@@ -34,5 +34,3 @@ SmartFieldConfig (sealed — cannot be extended externally)
                              recent items, stable IDs, typed callbacks,
                              validation, custom rows, and menu spacing
 ```
-
-`SmartSelectConfig<T>` is included in version 1.5.0.
